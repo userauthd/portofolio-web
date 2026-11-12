@@ -1,0 +1,7 @@
+# Fichiers sources haute définition (trop lourds pour le dépôt)
+images/originaux/
+
+# Fichiers système
+Thumbs.db
+desktop.ini
+.DS_Store

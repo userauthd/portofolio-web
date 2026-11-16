@@ -4,20 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Koukoudéyi SOLIZAMO — Graphiste designer & développeur web</title>
-  <meta name="description" content="Portfolio de Koukoudéyi SOLIZAMO : identité visuelle, affiches, impression grand format, développement web et mobile. Basé au Togo.">
+  <meta name="description" content="Portfolio de Koukoudéyi SOLIZAMO, directeur général d'Authentic Design : identité visuelle, affiches, impression grand format, cadres photo personnalisés, développement web et mobile. Basé au Togo.">
   <meta name="theme-color" content="#0b1a2e">
 
   <!-- Partage réseaux sociaux -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Koukoudéyi SOLIZAMO — Graphiste designer & développeur web">
   <meta property="og:description" content="Identité visuelle, affiches, impression grand format, sites web et applications mobiles.">
-  <meta property="og:image" content="images/web/neo-vision.jpg">
+  <meta property="og:image" content="images/partage.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&family=Playfair+Display:wght@600&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/sections.css">
+  <link rel="stylesheet" href="assets/css/cadres.css">
+
+  <!-- Scripts : chargés en différé (n'empêchent pas l'affichage de la page) -->
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/portfolio.js" defer></script>
+  <script src="assets/js/cadre-rendu.js" defer></script>
+  <script src="assets/js/configurateur.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -39,7 +48,9 @@
           <li><a href="#apropos">À propos</a></li>
           <li><a href="#services">Services</a></li>
           <li><a href="#projets">Réalisations</a></li>
+          <li><a href="#cadres">Cadres photo</a></li>
           <li><a href="#formules">Formules</a></li>
+          <li><a href="#faq">FAQ</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
         <a href="cv.pdf" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
@@ -58,8 +69,8 @@
           <p class="eyebrow">Graphiste designer · Développeur web & mobile</p>
           <h1>Je conçois des visuels qui marquent et des sites qui <span class="accent">fonctionnent</span>.</h1>
           <p class="lead">
-            Je suis Koukoudéyi SOLIZAMO. J'accompagne les entreprises de la création de leur identité visuelle
-            jusqu'à leur présence en ligne et l'impression grand format de leurs supports.
+            Je suis Koukoudéyi SOLIZAMO, directeur général d'<strong>Authentic Design</strong>. J'accompagne les entreprises
+            de la création de leur identité visuelle jusqu'à leur présence en ligne et l'impression grand format de leurs supports.
           </p>
           <div class="hero-actions">
             <a href="#projets" class="btn btn-primary">Voir mes réalisations</a>
@@ -69,6 +80,7 @@
             <li>Identité visuelle</li>
             <li>Affiches & flyers</li>
             <li>Impression grand format</li>
+            <li>Cadres photo personnalisés</li>
             <li>Sites web</li>
             <li>Applications mobiles</li>
           </ul>
@@ -76,7 +88,7 @@
 
         <div class="hero-visual reveal">
           <div class="portrait-frame">
-            <img src="images/web/portrait.jpg" width="793" height="622"
+            <img src="images/web/portrait.webp" width="793" height="622"
                  alt="Koukoudéyi SOLIZAMO à son poste de travail">
           </div>
           <div class="badge-card">
@@ -106,15 +118,19 @@
             en développement me permet ensuite de transformer ces concepts en sites web responsives et performants.
           </p>
           <p>
+            Je suis le directeur général d'<strong>Authentic Design</strong>, la structure à travers laquelle
+            je réalise mes créations graphiques, mes impressions et mes cadres photo personnalisés.
+          </p>
+          <p>
             Je dirige également <strong>SOLIZ Group</strong>, entreprise spécialisée dans le nettoyage,
-            le traitement et la désinfection des réservoirs de stockage d'eau. Cette expérience de chef
+            le traitement et la désinfection des réservoirs de stockage d'eau. Cette double expérience de chef
             d'entreprise me donne une vraie compréhension des besoins de mes clients.
           </p>
 
           <dl class="facts">
             <div><dt>Formation</dt><dd>Licence en droit</dd></div>
             <div><dt>Spécialités</dt><dd>Design · Web · Mobile · Impression</dd></div>
-            <div><dt>Entreprise</dt><dd>Directeur général, SOLIZ Group</dd></div>
+            <div><dt>Entreprises</dt><dd>Directeur général d'Authentic Design et de SOLIZ Group</dd></div>
           </dl>
         </div>
       </div>
@@ -176,6 +192,7 @@
               <li>Bâches, vinyles et enseignes</li>
               <li>Impression sur traceur grand format</li>
               <li>Étiquettes et supports personnalisés</li>
+              <li>Cadres photo personnalisés</li>
             </ul>
           </article>
         </div>
@@ -207,6 +224,7 @@
           <button class="filter" data-filter="evenements" aria-pressed="false">Événements</button>
           <button class="filter" data-filter="reseaux" aria-pressed="false">Réseaux sociaux</button>
           <button class="filter" data-filter="print" aria-pressed="false">Print & objets</button>
+          <button class="filter" data-filter="cadres" aria-pressed="false">Cadres photo</button>
         </div>
 
         <!--
@@ -216,22 +234,34 @@
           La miniature affichée est le fichier « -thumb » de la première image.
         -->
         <div class="projects">
+          <figure class="project" id="projet-cadres" data-cat="cadres print"
+                  data-images="cadre-merci-papa.webp|cadre-mariage.webp|cadre-anniversaire-maman.webp|cadre-collage-famille.webp|cadre-diplome.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : Cadres photo personnalisés">
+              <img src="images/web/cadre-merci-papa-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre blanc et or personnalisé « Merci Papa »">
+            </button>
+            <figcaption>
+              <span class="project-cat">Cadres photo · Impression & encadrement</span>
+              <h3>Cadres photo personnalisés</h3>
+              <p>Fête des pères, mariage, anniversaire, famille, remise de diplôme</p>
+            </figcaption>
+          </figure>
+
           <figure class="project" data-cat="identite"
-                  data-images="logo-petite-madame.jpg|logo-wwd.jpg|logo-danger-boys.jpg|logo-danger-girls.jpg|logo-authentic-design.jpg">
+                  data-images="logo-petite-madame.webp|logo-wwd.webp|logo-danger-boys.webp|logo-danger-girls.webp|logo-authentic-design.webp">
             <button class="project-thumb fit-contain" aria-label="Voir : Création de logos">
-              <img src="images/web/logo-petite-madame-thumb.jpg" width="800" height="800" loading="lazy" alt="Logo Petite Madame">
+              <img src="images/web/logo-petite-madame-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Logo Petite Madame">
             </button>
             <figcaption>
               <span class="project-cat">Identité visuelle</span>
               <h3>Création de logos</h3>
-              <p>Petite Madame, World Wide Decoration, Danger Boys & Girls, Authentic Design</p>
+              <p>Petite Madame, World Wide Decoration, Danger Boys & Girls, et mon entreprise Authentic Design</p>
             </figcaption>
           </figure>
 
           <figure class="project" data-cat="grand-format"
-                  data-images="fidelia-couture.jpg">
+                  data-images="fidelia-couture.webp">
             <button class="project-thumb fit-contain" aria-label="Voir : Fidelia Couture">
-              <img src="images/web/fidelia-couture-thumb.jpg" width="800" height="200" loading="lazy" alt="Bâche Fidelia Couture, mode africaine homme, dame et enfant">
+              <img src="images/web/fidelia-couture-thumb.webp" width="800" height="200" loading="lazy" decoding="async" alt="Bâche Fidelia Couture, mode africaine homme, dame et enfant">
             </button>
             <figcaption>
               <span class="project-cat">Grand format · Bâche 2,40 × 0,60 m</span>
@@ -241,9 +271,9 @@
           </figure>
 
           <figure class="project" data-cat="identite grand-format"
-                  data-images="menuiserie-logo.jpg|menuiserie-bache.jpg">
+                  data-images="menuiserie-logo.webp|menuiserie-bache.webp">
             <button class="project-thumb fit-contain" aria-label="Voir : Menuiserie Dieu N'oublie Personne">
-              <img src="images/web/menuiserie-logo-thumb.jpg" width="800" height="800" loading="lazy" alt="Logo Menuiserie Dieu N'oublie Personne">
+              <img src="images/web/menuiserie-logo-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Logo Menuiserie Dieu N'oublie Personne">
             </button>
             <figcaption>
               <span class="project-cat">Identité visuelle · Grand format</span>
@@ -253,9 +283,9 @@
           </figure>
 
           <figure class="project" data-cat="identite"
-                  data-images="neo-vision.jpg">
+                  data-images="neo-vision.webp">
             <button class="project-thumb fit-top" aria-label="Voir : Neo-Vision Communication">
-              <img src="images/web/neo-vision-thumb.jpg" width="600" height="849" loading="lazy" alt="Planche de projet Neo-Vision Communication">
+              <img src="images/web/neo-vision-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Planche de projet Neo-Vision Communication">
             </button>
             <figcaption>
               <span class="project-cat">Identité visuelle · Impression</span>
@@ -265,9 +295,9 @@
           </figure>
 
           <figure class="project" data-cat="affiches"
-                  data-images="pressing-1.jpg|pressing-flyers.jpg">
+                  data-images="pressing-1.webp|pressing-flyers.webp">
             <button class="project-thumb fit-top" aria-label="Voir : Pressing Main de Dieu">
-              <img src="images/web/pressing-1-thumb.jpg" width="800" height="800" loading="lazy" alt="Affiche Pressing Main de Dieu">
+              <img src="images/web/pressing-1-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Affiche Pressing Main de Dieu">
             </button>
             <figcaption>
               <span class="project-cat">Affiches & flyers</span>
@@ -277,9 +307,9 @@
           </figure>
 
           <figure class="project" data-cat="evenements"
-                  data-images="mariage-sibabi.jpg|mariage-solizamo.jpg">
+                  data-images="mariage-sibabi.webp|mariage-solizamo.webp">
             <button class="project-thumb" aria-label="Voir : Faire-part de mariage">
-              <img src="images/web/mariage-sibabi-thumb.jpg" width="800" height="800" loading="lazy" alt="Faire-part de mariage Chawal et Adjara">
+              <img src="images/web/mariage-sibabi-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Faire-part de mariage Chawal et Adjara">
             </button>
             <figcaption>
               <span class="project-cat">Événements</span>
@@ -289,9 +319,9 @@
           </figure>
 
           <figure class="project" data-cat="affiches"
-                  data-images="sage-v12.jpg|sage-v9.jpg|sage-v8.jpg">
+                  data-images="sage-v12.webp|sage-v9.webp|sage-v8.webp">
             <button class="project-thumb" aria-label="Voir : Pack logiciel Sage 100C">
-              <img src="images/web/sage-v12-thumb.jpg" width="800" height="640" loading="lazy" alt="Visuel promotionnel Sage 100C Premium version 12">
+              <img src="images/web/sage-v12-thumb.webp" width="800" height="640" loading="lazy" decoding="async" alt="Visuel promotionnel Sage 100C Premium version 12">
             </button>
             <figcaption>
               <span class="project-cat">Affiches & flyers</span>
@@ -301,9 +331,9 @@
           </figure>
 
           <figure class="project" data-cat="grand-format"
-                  data-images="wetaou-store.jpg">
+                  data-images="wetaou-store.webp">
             <button class="project-thumb fit-contain" aria-label="Voir : Wetaou Store">
-              <img src="images/web/wetaou-store-thumb.jpg" width="800" height="267" loading="lazy" alt="Bannière Wetaou Store : pagnes, bijoux, sacs, chaussures">
+              <img src="images/web/wetaou-store-thumb.webp" width="800" height="267" loading="lazy" decoding="async" alt="Bannière Wetaou Store : pagnes, bijoux, sacs, chaussures">
             </button>
             <figcaption>
               <span class="project-cat">Grand format · Bannière</span>
@@ -313,9 +343,9 @@
           </figure>
 
           <figure class="project" data-cat="reseaux"
-                  data-images="ramadan-moubarak.jpg|ramadan-j17.jpg|ramadan-j18.jpg|ramadan-j19.jpg|ramadan-j20.jpg|ramadan-j21.jpg|ramadan-j24.jpg">
+                  data-images="ramadan-moubarak.webp|ramadan-j17.webp|ramadan-j18.webp|ramadan-j19.webp|ramadan-j20.webp|ramadan-j21.webp|ramadan-j24.webp">
             <button class="project-thumb" aria-label="Voir : Série Ramadan Moubarak">
-              <img src="images/web/ramadan-j18-thumb.jpg" width="709" height="800" loading="lazy" alt="Visuel Ramadan Moubarak, jour 18">
+              <img src="images/web/ramadan-j18-thumb.webp" width="709" height="800" loading="lazy" decoding="async" alt="Visuel Ramadan Moubarak, jour 18">
             </button>
             <figcaption>
               <span class="project-cat">Réseaux sociaux</span>
@@ -325,9 +355,9 @@
           </figure>
 
           <figure class="project" data-cat="identite"
-                  data-images="world-wide-decoration.jpg">
+                  data-images="world-wide-decoration.webp">
             <button class="project-thumb fit-top" aria-label="Voir : World Wide Decoration">
-              <img src="images/web/world-wide-decoration-thumb.jpg" width="600" height="849" loading="lazy" alt="Logo et flyer pour World Wide Decoration">
+              <img src="images/web/world-wide-decoration-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Logo et flyer pour World Wide Decoration">
             </button>
             <figcaption>
               <span class="project-cat">Identité visuelle · Peinture & décoration</span>
@@ -337,9 +367,9 @@
           </figure>
 
           <figure class="project" data-cat="identite"
-                  data-images="helak-company.jpg">
+                  data-images="helak-company.webp">
             <button class="project-thumb fit-top" aria-label="Voir : Helak Company">
-              <img src="images/web/helak-company-thumb.jpg" width="600" height="849" loading="lazy" alt="Cartes de visite, flyer et kakémonos pour Helak Company">
+              <img src="images/web/helak-company-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Cartes de visite, flyer et kakémonos pour Helak Company">
             </button>
             <figcaption>
               <span class="project-cat">Identité visuelle · Soudure & BTP</span>
@@ -349,9 +379,9 @@
           </figure>
 
           <figure class="project" data-cat="affiches"
-                  data-images="badia-1er-mai.jpg">
+                  data-images="badia-1er-mai.webp">
             <button class="project-thumb" aria-label="Voir : La Maison des Épices – Badia">
-              <img src="images/web/badia-1er-mai-thumb.jpg" width="800" height="800" loading="lazy" alt="Affiche La Maison des Épices Badia, fête du 1er mai">
+              <img src="images/web/badia-1er-mai-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Affiche La Maison des Épices Badia, fête du 1er mai">
             </button>
             <figcaption>
               <span class="project-cat">Affiches & flyers</span>
@@ -361,9 +391,9 @@
           </figure>
 
           <figure class="project" data-cat="affiches"
-                  data-images="latifa-tricoterie.jpg">
+                  data-images="latifa-tricoterie.webp">
             <button class="project-thumb" aria-label="Voir : Formation en tricotage">
-              <img src="images/web/latifa-tricoterie-thumb.jpg" width="800" height="800" loading="lazy" alt="Affiche de formation en tricotage, spécial vacances utiles">
+              <img src="images/web/latifa-tricoterie-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Affiche de formation en tricotage, spécial vacances utiles">
             </button>
             <figcaption>
               <span class="project-cat">Affiches & flyers</span>
@@ -373,9 +403,9 @@
           </figure>
 
           <figure class="project" data-cat="grand-format evenements"
-                  data-images="mariage-lady.jpg">
+                  data-images="mariage-lady.webp">
             <button class="project-thumb" aria-label="Voir : Bâche de mariage Assou & Bénédicte">
-              <img src="images/web/mariage-lady-thumb.jpg" width="764" height="800" loading="lazy" alt="Bâche de mariage Assou et Bénédicte">
+              <img src="images/web/mariage-lady-thumb.webp" width="764" height="800" loading="lazy" decoding="async" alt="Bâche de mariage Assou et Bénédicte">
             </button>
             <figcaption>
               <span class="project-cat">Grand format · 1,72 × 1,80 m</span>
@@ -385,9 +415,9 @@
           </figure>
 
           <figure class="project" data-cat="grand-format"
-                  data-images="piment-rouge.jpg">
+                  data-images="piment-rouge.webp">
             <button class="project-thumb fit-contain" aria-label="Voir : Piment Rouge">
-              <img src="images/web/piment-rouge-thumb.jpg" width="800" height="343" loading="lazy" alt="Bannière Piment Rouge Togo">
+              <img src="images/web/piment-rouge-thumb.webp" width="800" height="343" loading="lazy" decoding="async" alt="Bannière Piment Rouge Togo">
             </button>
             <figcaption>
               <span class="project-cat">Grand format · Étiquette produit</span>
@@ -397,9 +427,9 @@
           </figure>
 
           <figure class="project" data-cat="evenements print"
-                  data-images="gala-king-queen.jpg">
+                  data-images="gala-king-queen.webp">
             <button class="project-thumb" aria-label="Voir : Soirée gala King & Queen">
-              <img src="images/web/gala-king-queen-thumb.jpg" width="549" height="800" loading="lazy" alt="Badge de la soirée gala King & Queen">
+              <img src="images/web/gala-king-queen-thumb.webp" width="549" height="800" loading="lazy" decoding="async" alt="Badge de la soirée gala King & Queen">
             </button>
             <figcaption>
               <span class="project-cat">Événements · Badge 7,2 × 10,5 cm</span>
@@ -409,9 +439,9 @@
           </figure>
 
           <figure class="project" data-cat="reseaux"
-                  data-images="djoumah-1.jpg|djoumah-2.jpg|djoumah-3.jpg|djoumah-4.jpg|djoumah-5.jpg|eid-mubarak.jpg|arafat.jpg">
+                  data-images="djoumah-1.webp|djoumah-2.webp|djoumah-3.webp|djoumah-4.webp|djoumah-5.webp|eid-mubarak.webp|arafat.webp">
             <button class="project-thumb" aria-label="Voir : Vœux Djoumah & Eid">
-              <img src="images/web/djoumah-3-thumb.jpg" width="800" height="800" loading="lazy" alt="Visuel Djoumah Moubarak">
+              <img src="images/web/djoumah-3-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Visuel Djoumah Moubarak">
             </button>
             <figcaption>
               <span class="project-cat">Réseaux sociaux</span>
@@ -421,9 +451,9 @@
           </figure>
 
           <figure class="project" data-cat="reseaux"
-                  data-images="hommage-8-mars.jpg|visuels-1.jpg|visuels-2.jpg|visuels-3.jpg|visuels-4.jpg">
+                  data-images="hommage-8-mars.webp|visuels-1.webp|visuels-2.webp|visuels-3.webp|visuels-4.webp">
             <button class="project-thumb" aria-label="Voir : Visuels réseaux sociaux">
-              <img src="images/web/hommage-8-mars-thumb.jpg" width="800" height="800" loading="lazy" alt="Visuel d'hommage pour le 8 mars">
+              <img src="images/web/hommage-8-mars-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Visuel d'hommage pour le 8 mars">
             </button>
             <figcaption>
               <span class="project-cat">Réseaux sociaux</span>
@@ -433,9 +463,9 @@
           </figure>
 
           <figure class="project" data-cat="print"
-                  data-images="carte-sgt.jpg">
+                  data-images="carte-sgt.webp">
             <button class="project-thumb fit-contain" aria-label="Voir : Cartes de visite">
-              <img src="images/web/carte-sgt-thumb.jpg" width="800" height="518" loading="lazy" alt="Carte de visite SGT">
+              <img src="images/web/carte-sgt-thumb.webp" width="800" height="518" loading="lazy" decoding="async" alt="Carte de visite SGT">
             </button>
             <figcaption>
               <span class="project-cat">Print</span>
@@ -445,9 +475,9 @@
           </figure>
 
           <figure class="project" data-cat="print"
-                  data-images="etiquette-femmes-chic.jpg|etiquettes-1.jpg|etiquettes-2.jpg">
+                  data-images="etiquette-femmes-chic.webp|etiquettes-1.webp|etiquettes-2.webp">
             <button class="project-thumb" aria-label="Voir : Étiquettes personnalisées">
-              <img src="images/web/etiquette-femmes-chic-thumb.jpg" width="800" height="560" loading="lazy" alt="Étiquette Ramadan Kareem, Don des Femmes Chic d'Allemagne">
+              <img src="images/web/etiquette-femmes-chic-thumb.webp" width="800" height="560" loading="lazy" decoding="async" alt="Étiquette Ramadan Kareem, Don des Femmes Chic d'Allemagne">
             </button>
             <figcaption>
               <span class="project-cat">Print · Étiquettes 10 × 7 cm</span>
@@ -457,9 +487,9 @@
           </figure>
 
           <figure class="project" data-cat="print evenements"
-                  data-images="mariage-porte-cle.jpg|mariage-autocollant.jpg|tshirt-danger.jpg">
+                  data-images="mariage-porte-cle.webp|mariage-autocollant.webp|tshirt-danger.webp">
             <button class="project-thumb" aria-label="Voir : Objets personnalisés">
-              <img src="images/web/mariage-porte-cle-thumb.jpg" width="800" height="500" loading="lazy" alt="Porte-clés personnalisé pour un mariage">
+              <img src="images/web/mariage-porte-cle-thumb.webp" width="800" height="500" loading="lazy" decoding="async" alt="Porte-clés personnalisé pour un mariage">
             </button>
             <figcaption>
               <span class="project-cat">Print & objets</span>
@@ -469,9 +499,9 @@
           </figure>
 
           <figure class="project" data-cat="affiches"
-                  data-images="affiches-1.jpg|affiches-2.jpg">
+                  data-images="affiches-1.webp|affiches-2.webp">
             <button class="project-thumb fit-top" aria-label="Voir : Planches d'affiches">
-              <img src="images/web/affiches-2-thumb.jpg" width="600" height="849" loading="lazy" alt="Affiches Electric Challenge, Resto Chez Robinet, Smartech">
+              <img src="images/web/affiches-2-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Affiches Electric Challenge, Resto Chez Robinet, Smartech">
             </button>
             <figcaption>
               <span class="project-cat">Affiches & flyers</span>
@@ -483,6 +513,232 @@
 
         <div class="more">
           <button class="btn btn-ghost" id="show-more" hidden>Voir tous les projets</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Cadres photo personnalisés ===== -->
+    <section id="cadres" class="section section-cadres">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Nouveau · Cadres photo personnalisés</p>
+          <h2>Vos souvenirs, encadrés comme ils le méritent</h2>
+          <p class="section-sub">
+            Envoyez-moi votre photo : je la retouche, compose un visuel avec votre message,
+            puis l'imprime en haute qualité et l'encadre. Un cadeau unique, prêt à offrir.
+          </p>
+          <p class="price-chip">À partir de <strong>10 000 FCFA</strong></p>
+        </div>
+
+        <!-- Modèles : cliquez pour agrandir (images dans images/web/cadre-*.webp) -->
+        <div class="frames-gallery reveal">
+          <button class="frame-item" data-frame-index="0" aria-label="Agrandir : cadre Merci Papa">
+            <img src="images/web/cadre-merci-papa-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre blanc laqué et or, « Merci Papa »">
+            <span>Blanc & or</span>
+          </button>
+          <button class="frame-item" data-frame-index="1" aria-label="Agrandir : cadre de mariage">
+            <img src="images/web/cadre-mariage-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre noir à filet doré avec passe-partout ivoire, mariage">
+            <span>Noir & filet doré</span>
+          </button>
+          <button class="frame-item" data-frame-index="2" aria-label="Agrandir : cadre anniversaire Maman">
+            <img src="images/web/cadre-anniversaire-maman-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre en bois noyer, « Joyeux anniversaire Maman »">
+            <span>Bois noyer</span>
+          </button>
+          <button class="frame-item" data-frame-index="3" aria-label="Agrandir : cadre collage famille">
+            <img src="images/web/cadre-collage-famille-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre collage trois photos, « Notre famille »">
+            <span>Collage multi-photos</span>
+          </button>
+          <button class="frame-item" data-frame-index="4" aria-label="Agrandir : cadre de diplôme">
+            <img src="images/web/cadre-diplome-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre doré avec passe-partout bleu nuit, remise de diplôme">
+            <span>Doré & bleu nuit</span>
+          </button>
+        </div>
+
+        <!-- ===== Configurateur de cadre =====
+             La photo reste sur l'appareil du visiteur : rien n'est envoyé au serveur.
+             Prix et formats : voir assets/js/config.js -->
+        <div id="configurateur" class="configurator reveal">
+          <div class="cfg-preview">
+            <div class="cfg-wall">
+              <div class="cfg-frame" id="cfg-frame" data-finish="white-gold" data-mat="ivory" data-font="serif" data-orient="portrait">
+                <div class="cfg-mat">
+                  <div class="cfg-photo" id="cfg-photo">
+                    <img id="cfg-img" alt="Aperçu de votre photo dans le cadre" hidden draggable="false">
+                    <label class="cfg-placeholder" for="cfg-file">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h-3.2L14 3h-4L8.2 5H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-7 13a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>
+                      <span>Ajoutez votre photo</span>
+                    </label>
+                  </div>
+                  <div class="cfg-caption" id="cfg-caption">
+                    <p class="cfg-title" id="cfg-title-out">Merci Papa</p>
+                    <p class="cfg-sub" id="cfg-sub-out">Pour tout ce que tu es</p>
+                  </div>
+                </div>
+                <div class="cfg-glass"></div>
+              </div>
+            </div>
+            <p class="cfg-hint" id="cfg-hint">Aperçu indicatif. Le visuel final est retouché et validé avec vous avant impression.</p>
+          </div>
+
+          <form class="cfg-form" id="cfg-form" novalidate>
+            <h3>Créez votre cadre</h3>
+
+            <div class="cfg-group">
+              <span class="cfg-label">1. Votre photo</span>
+              <input type="file" id="cfg-file" accept="image/*" class="visually-hidden">
+              <label class="btn btn-ghost btn-sm cfg-upload" for="cfg-file">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M5 20h14v-2H5v2zm7-16-5 5h3v6h4V9h3l-5-5z"/></svg>
+                <span id="cfg-file-label">Choisir une photo</span>
+              </label>
+              <div class="cfg-zoom" id="cfg-zoom-wrap" hidden>
+                <label for="cfg-zoom">Zoom</label>
+                <input type="range" id="cfg-zoom" min="1" max="3" step="0.01" value="1">
+                <small>Faites glisser la photo pour la recadrer.</small>
+              </div>
+            </div>
+
+            <fieldset class="cfg-group">
+              <legend class="cfg-label">2. Finition du cadre</legend>
+              <div class="cfg-options">
+                <label><input type="radio" name="finish" value="white-gold" checked><span><i class="swatch sw-white-gold"></i>Blanc & or</span></label>
+                <label><input type="radio" name="finish" value="black"><span><i class="swatch sw-black"></i>Noir & filet doré</span></label>
+                <label><input type="radio" name="finish" value="wood"><span><i class="swatch sw-wood"></i>Bois noyer</span></label>
+                <label><input type="radio" name="finish" value="gold"><span><i class="swatch sw-gold"></i>Doré</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="cfg-group">
+              <legend class="cfg-label">3. Passe-partout</legend>
+              <div class="cfg-options">
+                <label><input type="radio" name="mat" value="white"><span><i class="dot" style="background:#ffffff"></i>Blanc</span></label>
+                <label><input type="radio" name="mat" value="ivory" checked><span><i class="dot" style="background:#f4efe4"></i>Ivoire</span></label>
+                <label><input type="radio" name="mat" value="black"><span><i class="dot" style="background:#151515"></i>Noir</span></label>
+                <label><input type="radio" name="mat" value="navy"><span><i class="dot" style="background:#14213a"></i>Bleu nuit</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="cfg-group">
+              <legend class="cfg-label">4. Format</legend>
+              <div class="cfg-options">
+                <label><input type="radio" name="format" value="A4" checked><span>A4 <small>21×29,7</small></span></label>
+                <label><input type="radio" name="format" value="A3"><span>A3 <small>29,7×42</small></span></label>
+                <label><input type="radio" name="format" value="40x50"><span>40×50 cm</span></label>
+                <label><input type="radio" name="format" value="50x70"><span>50×70 cm</span></label>
+                <label><input type="radio" name="format" value="custom"><span>Sur mesure</span></label>
+              </div>
+              <div class="cfg-custom" id="cfg-custom-wrap" hidden>
+                <label class="visually-hidden" for="cfg-custom">Dimensions souhaitées (largeur × hauteur en cm)</label>
+                <input type="text" id="cfg-custom" class="cfg-input" inputmode="decimal" autocomplete="off"
+                       placeholder="Largeur × hauteur, ex. 60 × 80" aria-describedby="cfg-custom-help">
+                <button type="button" class="btn btn-primary btn-sm" id="cfg-custom-ok">Valider</button>
+                <small id="cfg-custom-help">En centimètres, de 10 à 300 cm. Ex. : 60 × 80, 45x60, 100 x 70</small>
+              </div>
+              <div class="cfg-options cfg-orient">
+                <label><input type="radio" name="orient" value="portrait" checked><span>Portrait</span></label>
+                <label><input type="radio" name="orient" value="landscape"><span>Paysage</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="cfg-group">
+              <legend class="cfg-label">5. Votre texte <small>(facultatif)</small></legend>
+              <input type="text" id="cfg-title" class="cfg-input" maxlength="40" value="Merci Papa" aria-label="Texte principal">
+              <input type="text" id="cfg-sub" class="cfg-input" maxlength="70" value="Pour tout ce que tu es" aria-label="Texte secondaire">
+              <div class="cfg-options">
+                <label><input type="radio" name="font" value="serif" checked><span class="f-serif">Élégant</span></label>
+                <label><input type="radio" name="font" value="script"><span class="f-script">Manuscrit</span></label>
+                <label><input type="radio" name="font" value="modern"><span class="f-modern">Moderne</span></label>
+              </div>
+            </fieldset>
+
+            <div class="cfg-group cfg-qty">
+              <label class="cfg-label" for="cfg-qty">Quantité</label>
+              <input type="number" id="cfg-qty" class="cfg-input" min="1" max="50" value="1">
+            </div>
+
+            <div class="cfg-total">
+              <span>Prix indicatif</span>
+              <strong id="cfg-price">À partir de 10 000 FCFA</strong>
+            </div>
+
+            <div class="cfg-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="cfg-download">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+                Télécharger mon cadre
+              </button>
+              <button type="reset" class="btn btn-ghost btn-sm" id="cfg-reset">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                Réinitialiser
+              </button>
+            </div>
+            <p class="form-note" id="cfg-status" role="status"></p>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+              Commander sur WhatsApp
+            </button>
+            <p class="form-note" id="cfg-note">Votre photo reste sur votre appareil jusqu'à ce que vous l'envoyiez.</p>
+
+            <!-- Étape 2 : WhatsApp n'accepte pas d'image dans un lien, on l'envoie ici en un clic -->
+            <div class="cfg-send" id="cfg-send" hidden tabindex="-1">
+              <p class="cfg-send-title"><span class="cfg-send-step">2</span> Envoyez maintenant l'image de votre cadre</p>
+              <p class="cfg-send-text" id="cfg-send-text"></p>
+              <div class="cfg-send-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="cfg-share" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>
+                  Partager l'image sur WhatsApp
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="cfg-copy" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>
+                  Copier l'image
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cfg-save">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+                  Télécharger l'image
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="frames-info">
+          <article class="frames-card reveal">
+            <h3>Pour toutes les occasions</h3>
+            <ul class="chips">
+              <li>Fête des pères & des mères</li><li>Anniversaire</li><li>Mariage & fiançailles</li>
+              <li>Remise de diplôme</li><li>Hommage & souvenir</li><li>Naissance</li><li>Cadeau d'entreprise</li>
+            </ul>
+          </article>
+          <article class="frames-card reveal">
+            <h3>Finitions au choix</h3>
+            <ul class="finishes">
+              <li><span class="swatch sw-white-gold"></span>Blanc laqué & or</li>
+              <li><span class="swatch sw-black"></span>Noir mat, filet doré</li>
+              <li><span class="swatch sw-wood"></span>Bois naturel ou noyer</li>
+              <li><span class="swatch sw-gold"></span>Doré classique</li>
+            </ul>
+          </article>
+          <article class="frames-card reveal">
+            <h3>Formats</h3>
+            <ul class="formats">
+              <li>A4 <small>21 × 29,7 cm · dès 10 000 FCFA</small></li>
+              <li>A3 <small>29,7 × 42 cm</small></li>
+              <li>40 × 50 cm</li>
+              <li>50 × 70 cm</li>
+              <li>Sur mesure</li>
+            </ul>
+          </article>
+        </div>
+
+        <ol class="steps reveal">
+          <li><strong>Créez votre cadre</strong><span>Dans le configurateur, puis envoyez la commande et votre photo par WhatsApp.</span></li>
+          <li><strong>Je compose le visuel</strong><span>Retouche, mise en page et texte. Vous validez avant impression.</span></li>
+          <li><strong>Impression & encadrement</strong><span>Tirage haute qualité, encadré et prêt à offrir.</span></li>
+        </ol>
+
+        <div class="frames-cta reveal">
+          <a href="#configurateur" class="btn btn-primary">Créer mon cadre</a>
+          <a href="https://wa.me/22893996008?text=Bonjour%2C%20je%20souhaite%20commander%20un%20cadre%20photo%20personnalis%C3%A9."
+             class="btn btn-ghost" target="_blank" rel="noopener">Envoyer ma photo sur WhatsApp</a>
         </div>
       </div>
     </section>
@@ -540,6 +796,73 @@
       </div>
     </section>
 
+    <!-- ===== Questions fréquentes =====
+         Pour modifier une réponse, changez-la ici ET dans le bloc « FAQPage » en bas de page (lu par Google). -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Questions fréquentes</p>
+          <h2>Tout savoir avant de commander</h2>
+          <p class="section-sub">Délais, livraison, paiement : les réponses aux questions qu'on me pose le plus souvent.</p>
+        </div>
+
+        <div class="faq reveal">
+          <details class="faq-item">
+            <summary>Combien coûte un cadre photo personnalisé ?</summary>
+            <div class="faq-answer">
+              <p>À partir de <strong>10 000 FCFA</strong> pour un cadre A4. Les autres formats (A3, 40 × 50, 50 × 70, sur mesure) sont sur devis. Le <a href="#configurateur">configurateur</a> affiche le prix selon vos choix.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>En combien de temps ma commande est-elle prête ?</summary>
+            <div class="faq-answer">
+              <p>Comptez <strong>environ une semaine</strong> pour un cadre photo, à partir de la validation du visuel. Pour les autres créations (logo, affiche, site web…), le délai dépend du projet et figure dans le devis.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Livrez-vous ? Comment récupérer ma commande ?</summary>
+            <div class="faq-answer">
+              <p>Trois possibilités :</p>
+              <ul>
+                <li><strong>Livraison à Lomé</strong> ;</li>
+                <li><strong>Envoi dans les autres villes</strong> du Togo ;</li>
+                <li><strong>Retrait sur place</strong>.</li>
+              </ul>
+              <p>Les éventuels frais de livraison sont précisés à la commande.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Quels moyens de paiement acceptez-vous ?</summary>
+            <div class="faq-answer">
+              <p><strong>T-Money</strong>, <strong>Flooz (Moov Money)</strong>, <strong>espèces</strong>, <strong>virement bancaire</strong> et <strong>Wave</strong>.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Faut-il payer un acompte ?</summary>
+            <div class="faq-answer">
+              <p>Oui : un acompte de <strong>60 %</strong> est demandé à la commande pour lancer le travail. Le solde est réglé à la remise de la commande.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Combien de retouches sont incluses ?</summary>
+            <div class="faq-answer">
+              <p><strong>Jusqu'à 5 séries de retouches</strong> sont incluses pour un design (logo, affiche, cadre…). Rien n'est imprimé tant que vous n'avez pas validé le visuel.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Comment vous envoyer ma photo pour un cadre ?</summary>
+            <div class="faq-answer">
+              <p>Créez votre cadre dans le <a href="#configurateur">configurateur</a>, cliquez sur « Commander sur WhatsApp », puis envoyez l'image et votre photo dans la conversation. Pour un beau tirage, envoyez la photo <strong>en qualité originale</strong> (pas une capture d'écran).</p>
+            </div>
+          </details>
+        </div>
+
+        <p class="faq-more reveal">Une autre question ?
+          <a href="https://wa.me/22893996008?text=Bonjour%2C%20j%27ai%20une%20question." target="_blank" rel="noopener">Écrivez-moi sur WhatsApp</a>
+        </p>
+      </div>
+    </section>
+
     <!-- ===== Contact ===== -->
     <section id="contact" class="section">
       <div class="container contact-grid">
@@ -547,7 +870,7 @@
           <p class="eyebrow">Contact</p>
           <h2>Un projet en tête ? Parlons-en.</h2>
           <p class="lead">
-            Logo, affiche, site web ou impression : décrivez votre besoin et je vous réponds rapidement.
+            Logo, affiche, cadre photo, site web ou impression : décrivez votre besoin et je vous réponds rapidement.
           </p>
 
           <ul class="contact-links">
@@ -590,6 +913,7 @@
               <option>Pack lancement entreprise</option>
               <option>Affiche, flyer, visuels</option>
               <option>Impression grand format</option>
+              <option>Cadre photo personnalisé</option>
               <option>Site web</option>
               <option>Application mobile</option>
               <option>Autre</option>
@@ -613,7 +937,7 @@
   <!-- ===== Pied de page ===== -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© <span id="year">2026</span> Koukoudéyi SOLIZAMO. Tous droits réservés.</p>
+      <p>© <span id="year">2026</span> Koukoudéyi SOLIZAMO · Authentic Design. Tous droits réservés.</p>
       <a href="#top" class="back-top">Retour en haut ↑</a>
     </div>
   </footer>
@@ -634,6 +958,70 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>
   </a>
 
-  <script src="script.js"></script>
+  <!-- Questions fréquentes pour Google (garder identique à la section #faq) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Combien coûte un cadre photo personnalisé ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "À partir de 10 000 FCFA pour un cadre A4. Les autres formats (A3, 40 × 50, 50 × 70, sur mesure) sont sur devis. Le configurateur affiche le prix selon vos choix."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "En combien de temps ma commande est-elle prête ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Comptez environ une semaine pour un cadre photo, à partir de la validation du visuel. Pour les autres créations (logo, affiche, site web…), le délai dépend du projet et figure dans le devis."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Livrez-vous ? Comment récupérer ma commande ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Trois possibilités : Livraison à Lomé ; Envoi dans les autres villes du Togo ; Retrait sur place. Les éventuels frais de livraison sont précisés à la commande."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Quels moyens de paiement acceptez-vous ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "T-Money, Flooz (Moov Money), espèces, virement bancaire et Wave."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Faut-il payer un acompte ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui : un acompte de 60 % est demandé à la commande pour lancer le travail. Le solde est réglé à la remise de la commande."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Combien de retouches sont incluses ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Jusqu'à 5 séries de retouches sont incluses pour un design (logo, affiche, cadre…). Rien n'est imprimé tant que vous n'avez pas validé le visuel."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Comment vous envoyer ma photo pour un cadre ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Créez votre cadre dans le configurateur, cliquez sur « Commander sur WhatsApp », puis envoyez l'image et votre photo dans la conversation. Pour un beau tirage, envoyez la photo en qualité originale (pas une capture d'écran)."
+      }
+    }
+  ]
+}
+  </script>
 </body>
 </html>

@@ -2,11 +2,13 @@
    Configurateur de cadre photo
    ---------------------------------------------------------
    Pour rester fluide, même sur un petit téléphone :
-   - la photo est réduite dès son chargement (Site.config.cadres.photoMax) ;
+   - chaque photo est réduite dès son chargement (Site.config.cadres.photoMax) ;
    - le recadrage et le zoom ne font que déplacer l'image (transform),
      le cadre n'est jamais redessiné pendant un glisser ;
    - les mises à jour sont regroupées à une par image affichée
      (requestAnimationFrame) et ne touchent que ce qui a changé.
+   Collage : jusqu'à 4 cases, chacune avec sa photo, son zoom et son recadrage.
+   La case « active » (entourée) est celle que règlent le bouton photo et le zoom.
    ========================================================= */
 (() => {
   "use strict";
@@ -19,14 +21,14 @@
 
   const el = {
     frame: $("cfg-frame"),
-    photo: $("cfg-photo"),
-    img: $("cfg-img"),
-    placeholder: document.querySelector("#cfg-photo .cfg-placeholder"),
+    photos: $("cfg-photos"),
     file: $("cfg-file"),
     fileLabel: $("cfg-file-label"),
     upload: form.querySelector(".cfg-upload"),
+    slotHelp: $("cfg-slot-help"),
     zoomWrap: $("cfg-zoom-wrap"),
     zoom: $("cfg-zoom"),
+    fit: $("cfg-fit"),
     title: $("cfg-title"),
     sub: $("cfg-sub"),
     caption: $("cfg-caption"),
@@ -48,16 +50,43 @@
     save: $("cfg-save")
   };
 
+  /* ----- Cases photo ----- */
+  const MAX_CASES = 4;
+  const modeleCase = el.photos.querySelector(".cfg-photo");
+  const cases = [];
+  for (let i = 0; i < MAX_CASES; i++) {
+    const node = i ? modeleCase.cloneNode(true) : modeleCase;
+    if (i) el.photos.append(node);
+    cases.push({
+      i,
+      el: node,
+      img: node.querySelector("img"),
+      ph: node.querySelector(".cfg-placeholder"),
+      phText: node.querySelector(".cfg-placeholder span"),
+      // file = photo originale (pleine qualité)
+      photo: { ok: false, w: 0, h: 0, url: null, file: null },
+      // zoom 1 = la photo remplit la case ; zMin = la photo entière est visible (marges blanches)
+      view: { zoom: 1, zMin: 1, entiere: false, px: .5, py: .5, boxW: 0, boxH: 0, baseW: 0, baseH: 0 }
+    });
+  }
+  let active = cases[0];
+
   /* ----- État ----- */
-  const photo = { ok: false, w: 0, h: 0, url: null, file: null }; // file = photo originale (pleine qualité)
-  const view = { zoom: 1, px: .5, py: .5, boxW: 0, boxH: 0, baseW: 0, baseH: 0 };
   let last = {}; // dernières valeurs appliquées, pour ne toucher qu'à ce qui change
   let customSize = null; // format sur mesure validé : [largeur, hauteur] en cm
 
   const val = name => form.querySelector(`input[name="${name}"]:checked`).value;
+  const check = (name, value) => {
+    const r = form.querySelector(`input[name="${name}"][value="${value}"]`);
+    if (r) r.checked = true;
+  };
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const qty = () => clamp(parseInt(el.qty.value, 10) || 1, 1, 50);
   const fcfa = n => n.toLocaleString("fr-FR").replace(/\s/g, " ") + " FCFA";
+  const nbCases = () => Number(val("layout"));
+  const visibles = () => cases.slice(0, nbCases());
+  const remplies = () => visibles().filter(c => c.photo.ok);
+  const complet = () => remplies().length === nbCases();
 
   function ratio() {
     let [w, h] = val("format") === "custom" && customSize
@@ -108,12 +137,19 @@
     const r = ratio().join(" / ");
     const next = {
       ratio: r, finish: val("finish"), mat: val("mat"), font: val("font"), orient: val("orient"),
+      ink: val("ink"), textpos: val("textpos"), layout: val("layout"),
       customHidden: val("format") !== "custom"
     };
     if (next.ratio !== last.ratio) el.frame.style.setProperty("--ratio", r);
-    for (const k of ["finish", "mat", "font", "orient"]) if (next[k] !== last[k]) el.frame.dataset[k] = next[k];
+    for (const k of ["finish", "mat", "font", "orient", "ink", "textpos", "layout"])
+      if (next[k] !== last[k]) el.frame.dataset[k] = next[k];
     if (next.customHidden !== last.customHidden) el.customWrap.hidden = next.customHidden;
+    // Finitions ajoutées depuis l'admin : moulure dessinée à la taille du cadre (finitions-en-ligne.js)
+    if (Site.finitionApercu && (next.finish !== last.finish || next.ratio !== last.ratio || next.orient !== last.orient))
+      Site.finitionApercu(next.finish);
+    const layoutChange = next.layout !== last.layout || next.orient !== last.orient;
     Object.assign(last, next);
+    if (layoutChange) renderLayout();
   }
 
   function renderCaption() {
@@ -136,50 +172,122 @@
     last.priceReady = true;
   }
 
-  // Taille de base de l'image (elle « couvre » la zone photo) : seulement si la zone change
-  function sizeImage() {
+  /* ----- Mise en page : position des cases (même calcul que le téléchargement) ----- */
+  function renderLayout() {
+    const n = nbCases();
+    const W = el.photos.clientWidth, H = el.photos.clientHeight;
+    const rects = W && H ? Site.casesCollage(n, W, H, val("orient") === "portrait") : [];
+    cases.forEach((c, i) => {
+      const visible = i < n;
+      c.el.hidden = !visible;
+      c.phText.textContent = n > 1 ? `Photo ${i + 1}` : "Ajoutez votre photo";
+      if (!visible || !rects[i]) return;
+      const r = rects[i];
+      const st = c.el.style;
+      st.left = r.x + "px"; st.top = r.y + "px";
+      st.width = r.w + "px"; st.height = r.h + "px";
+      if (Math.abs(c.view.boxW - r.w) > .5 || Math.abs(c.view.boxH - r.h) > .5) {
+        c.view.boxW = r.w;
+        c.view.boxH = r.h;
+        sizeImage(c);
+        placeImage(c);
+      }
+    });
+    // La case active doit rester visible
+    if (active.i >= n) select(cases[0]);
+    else renderActive();
+  }
+
+  // La zone photo change de taille (format, orientation, texte, écran) → on replace les cases
+  new ResizeObserver(renderLayout).observe(el.photos);
+
+  /* ----- Case active : bouton photo, zoom, aide ----- */
+  function select(c) {
+    active = c;
+    renderActive();
+  }
+
+  function renderActive() {
+    const multi = nbCases() > 1;
+    cases.forEach(c => c.el.classList.toggle("is-active", c === active));
+    el.slotHelp.hidden = !multi;
+    const p = active.photo;
+    el.fileLabel.textContent = multi
+      ? `${p.ok ? "Changer" : "Ajouter"} la photo ${active.i + 1}`
+      : p.ok ? p.file.name : "Choisir une photo";
+    el.upload.classList.toggle("is-done", p.ok && (!multi || complet()));
+    el.zoomWrap.hidden = !p.ok;
+    if (p.ok) {
+      el.zoom.min = active.view.zMin;
+      el.zoom.value = active.view.zoom;
+      el.fit.hidden = active.view.zMin > .995;
+      renderFit(active);
+    }
+    el.download.classList.toggle("is-disabled", !complet());
+  }
+
+  function renderFit(c) {
+    if (c !== active) return;
+    el.fit.setAttribute("aria-pressed", String(c.view.entiere));
+    el.fit.textContent = c.view.entiere ? "Remplir la zone" : "Photo entière";
+  }
+
+  /* ----- Taille, zoom et position d'une photo dans sa case ----- */
+  // Taille de base de l'image (elle « couvre » la case) : seulement si la case change
+  function sizeImage(c) {
+    const { photo, view } = c;
     if (!photo.ok || !view.boxW) return;
     const k = Math.max(view.boxW / photo.w, view.boxH / photo.h);
     view.baseW = photo.w * k;
     view.baseH = photo.h * k;
-    el.img.style.width = view.baseW + "px";
-    el.img.style.height = view.baseH + "px";
+    c.img.style.width = view.baseW + "px";
+    c.img.style.height = view.baseH + "px";
+    // La case change (texte effacé, format…) : le dézoom maximal montre toujours la photo entière
+    view.zMin = Math.floor(Math.min(view.boxW / view.baseW, view.boxH / view.baseH) * 1000) / 1000;
+    if (view.entiere || view.zoom < view.zMin) setZoom(c, view.zMin);
+    if (c === active) {
+      el.zoom.min = view.zMin;
+      el.fit.hidden = view.zMin > .995; // photo déjà entière à zoom 1
+    }
+  }
+
+  function setZoom(c, z) {
+    const view = c.view;
+    view.zoom = z;
+    view.entiere = view.zMin < .995 && z <= view.zMin + .001; // seulement si un dézoom est possible
+    if (c === active) el.zoom.value = z;
+    renderFit(c);
   }
 
   // Position et zoom : un simple transform, très léger pour le navigateur
-  function placeImage() {
+  function placeImage(c) {
+    const { photo, view } = c;
     if (!photo.ok) return;
     const z = view.zoom;
     const tx = (view.boxW - view.baseW * z) * view.px;
     const ty = (view.boxH - view.baseH * z) * view.py;
-    el.img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${z})`;
+    c.img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${z})`;
   }
 
   // Regroupe toutes les demandes en une seule mise à jour par image
   let pending = null;
-  const drag = { active: false, x: 0, y: 0, dx: 0, dy: 0 };
-  function schedule() {
+  const drag = { active: false, c: null, x: 0, y: 0, dx: 0, dy: 0 };
+  function schedule(c) {
     if (pending) return;
     pending = requestAnimationFrame(() => {
       pending = null;
+      const view = c.view;
       if (drag.dx || drag.dy) {
         const overW = view.boxW - view.baseW * view.zoom; // ≤ 0
         const overH = view.boxH - view.baseH * view.zoom;
-        if (overW < -0.5) view.px = clamp((overW * view.px + drag.dx) / overW, 0, 1);
-        if (overH < -0.5) view.py = clamp((overH * view.py + drag.dy) / overH, 0, 1);
+        // la photo se déplace aussi quand elle est plus petite que la case
+        if (Math.abs(overW) > 0.5) view.px = clamp((overW * view.px + drag.dx) / overW, 0, 1);
+        if (Math.abs(overH) > 0.5) view.py = clamp((overH * view.py + drag.dy) / overH, 0, 1);
         drag.dx = drag.dy = 0;
       }
-      placeImage();
+      placeImage(c);
     });
   }
-
-  // La zone photo change de taille (format, orientation, texte, écran) → on recalcule
-  new ResizeObserver(([entry]) => {
-    view.boxW = entry.contentRect.width;
-    view.boxH = entry.contentRect.height;
-    sizeImage();
-    placeImage();
-  }).observe(el.photo);
 
   /* ----- Événements du formulaire ----- */
   form.addEventListener("change", e => {
@@ -187,6 +295,11 @@
     renderOptions();
     renderPrice();
     if (e.target.name === "format" && e.target.value === "custom" && !customSize) el.custom.focus();
+    if (e.target.name === "layout" && nbCases() > 1 && !complet()) {
+      // Sélectionne la première case vide pour enchaîner les ajouts
+      select(visibles().find(c => !c.photo.ok));
+      setStatus(`Mise en page ${C.libelles.layout[nbCases()].toLowerCase()} : ajoutez vos photos.`);
+    }
   });
   el.title.addEventListener("input", renderCaption);
 
@@ -205,8 +318,7 @@
     }
     customSize = size;
     // L'orientation suit les dimensions saisies
-    const orient = size[0] > size[1] ? "landscape" : "portrait";
-    form.querySelector(`input[name="orient"][value="${orient}"]`).checked = true;
+    check("orient", size[0] > size[1] ? "landscape" : "portrait");
     renderOptions();
     flash(el.customOk, ICON_OK + " Validé", "is-success", 1800);
     setStatus(`Format ${cm(size[0])} × ${cm(size[1])} cm appliqué à l'aperçu.`);
@@ -219,28 +331,38 @@
   el.custom.addEventListener("input", () => el.custom.classList.remove("is-valid", "is-invalid"));
   el.sub.addEventListener("input", renderCaption);
   el.qty.addEventListener("input", renderPrice);
-  el.zoom.addEventListener("input", () => { view.zoom = Number(el.zoom.value); schedule(); });
-
-  /* ----- Recadrage au glisser (souris et doigt) ----- */
-  el.photo.addEventListener("pointerdown", e => {
-    if (!photo.ok) return;
-    Object.assign(drag, { active: true, x: e.clientX, y: e.clientY });
-    el.photo.setPointerCapture(e.pointerId);
-    el.photo.classList.add("is-dragging");
+  el.zoom.addEventListener("input", () => { setZoom(active, Number(el.zoom.value)); schedule(active); });
+  el.fit.addEventListener("click", () => {
+    setZoom(active, active.view.entiere ? 1 : active.view.zMin);
+    active.view.px = active.view.py = .5;
+    schedule(active);
   });
-  el.photo.addEventListener("pointermove", e => {
-    if (!drag.active) return;
-    drag.dx += e.clientX - drag.x;
-    drag.dy += e.clientY - drag.y;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    schedule();
-  });
-  const endDrag = () => { drag.active = false; el.photo.classList.remove("is-dragging"); };
-  el.photo.addEventListener("pointerup", endDrag);
-  el.photo.addEventListener("pointercancel", endDrag);
 
-  /* ----- Chargement de la photo (réduite pour rester fluide) ----- */
+  /* ----- Cases : sélection et recadrage au glisser (souris et doigt) ----- */
+  cases.forEach(c => {
+    // Case vide : le libellé ouvre le choix de fichier, pour cette case
+    c.ph.addEventListener("click", () => select(c));
+    c.el.addEventListener("pointerdown", e => {
+      if (c !== active) select(c);
+      if (!c.photo.ok) return;
+      Object.assign(drag, { active: true, c, x: e.clientX, y: e.clientY, dx: 0, dy: 0 });
+      c.el.setPointerCapture(e.pointerId);
+      c.el.classList.add("is-dragging");
+    });
+    c.el.addEventListener("pointermove", e => {
+      if (!drag.active || drag.c !== c) return;
+      drag.dx += e.clientX - drag.x;
+      drag.dy += e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      schedule(c);
+    });
+    const endDrag = () => { drag.active = false; c.el.classList.remove("is-dragging"); };
+    c.el.addEventListener("pointerup", endDrag);
+    c.el.addEventListener("pointercancel", endDrag);
+  });
+
+  /* ----- Chargement des photos (réduites pour rester fluides) ----- */
   async function preparePhoto(file) {
     const srcUrl = URL.createObjectURL(file);
     try {
@@ -265,67 +387,131 @@
     }
   }
 
-  function clearPhoto() {
-    if (photo.url) URL.revokeObjectURL(photo.url);
-    Object.assign(photo, { ok: false, w: 0, h: 0, url: null, file: null });
-    Object.assign(view, { zoom: 1, px: .5, py: .5 });
-    el.img.removeAttribute("src");
-    el.img.removeAttribute("style");
-    el.img.hidden = true;
-    el.placeholder.hidden = false;
-    el.photo.classList.remove("has-img");
-    el.zoomWrap.hidden = true;
-    el.zoom.value = 1;
-    el.fileLabel.textContent = "Choisir une photo";
-    el.upload.classList.remove("is-done");
-    el.download.classList.add("is-disabled");
-    restore(el.download);
+  function clearCase(c) {
+    if (c.photo.url) URL.revokeObjectURL(c.photo.url);
+    Object.assign(c.photo, { ok: false, w: 0, h: 0, url: null, file: null });
+    Object.assign(c.view, { zoom: 1, zMin: 1, entiere: false, px: .5, py: .5 });
+    c.img.removeAttribute("src");
+    c.img.removeAttribute("style");
+    c.img.hidden = true;
+    c.ph.hidden = false;
+    c.el.classList.remove("has-img");
+  }
+
+  async function chargerDans(c, file) {
+    const p = await preparePhoto(file);
+    clearCase(c);
+    Object.assign(c.photo, { ok: true, ...p, file });
+    c.img.src = p.url;
+    await c.img.decode().catch(() => {});
+    c.img.hidden = false;
+    c.ph.hidden = true;
+    c.el.classList.add("has-img");
+    sizeImage(c);
+    placeImage(c);
   }
 
   el.file.addEventListener("change", async () => {
-    const file = el.file.files[0];
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    const files = [...el.file.files];
+    el.file.value = ""; // permet de rechoisir la même photo plus tard
+    if (!files.length) return;
+    const images = files.filter(f => f.type.startsWith("image/"));
+    if (!images.length) {
       setStatus("Ce fichier n'est pas une image. Choisissez une photo JPG ou PNG.", true);
       return;
     }
-    setStatus("Préparation de la photo…");
-    try {
-      const p = await preparePhoto(file);
-      clearPhoto();
-      Object.assign(photo, { ok: true, ...p, file });
-      el.img.src = p.url;
-      await el.img.decode().catch(() => {});
-      el.img.hidden = false;
-      el.placeholder.hidden = true;
-      el.photo.classList.add("has-img");
-      el.zoomWrap.hidden = false;
-      el.fileLabel.textContent = file.name;
-      el.upload.classList.add("is-done");
-      el.download.classList.remove("is-disabled");
-      sizeImage();
-      placeImage();
-      replay(el.frame, "is-refresh");
-      setStatus("Photo ajoutée. Faites-la glisser pour la recadrer.");
-    } catch {
+    // Plusieurs photos choisies avec « 1 photo » : on passe au collage correspondant
+    if (images.length > 1 && nbCases() === 1) {
+      check("layout", String(Math.min(images.length, MAX_CASES)));
+      renderOptions();
+    }
+    // Ordre de remplissage : la case active, puis les cases vides suivantes
+    const n = nbCases();
+    const cibles = [active];
+    for (let k = 1; k < n && cibles.length < images.length; k++) {
+      const c = cases[(active.i + k) % n];
+      if (!c.photo.ok) cibles.push(c);
+    }
+
+    setStatus(images.length > 1 ? "Préparation des photos…" : "Préparation de la photo…");
+    let erreurs = 0;
+    for (let k = 0; k < cibles.length; k++) {
+      try { await chargerDans(cibles[k], images[k]); }
+      catch { erreurs++; }
+    }
+    const ignorees = images.length - cibles.length;
+    const vide = visibles().find(c => !c.photo.ok);
+    select(vide && cibles.length > 1 ? vide : cibles[cibles.length - 1]);
+    replay(el.frame, "is-refresh");
+
+    if (erreurs === cibles.length) {
       setStatus("Impossible de lire cette photo. Essayez une image JPG ou PNG.", true);
+    } else if (erreurs) {
+      setStatus(`${erreurs} photo(s) n'ont pas pu être lues. Essayez des images JPG ou PNG.`, true);
+    } else if (vide) {
+      setStatus(`Photo ajoutée. Il reste ${visibles().filter(c => !c.photo.ok).length} case(s) à remplir : touchez une case vide dans l'aperçu.`);
+    } else {
+      setStatus((n > 1 ? "Photos ajoutées." : "Photo ajoutée.") + " Faites-les glisser pour les recadrer."
+        + (ignorees > 0 ? ` (${ignorees} photo(s) en trop non utilisée(s).)` : ""));
     }
   });
 
-  /* ----- Réinitialiser ----- */
+  /* ----- Modèles de la galerie (« Personnaliser ») ----- */
+  function appliquerModele(cle, annoncer = true) {
+    const m = C.modeles && C.modeles[cle];
+    if (!m) return false;
+    for (const k of ["finish", "mat", "font", "ink", "textpos", "layout", "orient"]) if (m[k]) check(k, m[k]);
+    // Le format sur mesure garde ses dimensions : l'orientation suit le modèle
+    el.title.value = m.title || "";
+    el.sub.value = m.sub || "";
+    renderOptions();
+    renderCaption();
+    renderPrice();
+    if (!complet()) select(visibles().find(c => !c.photo.ok));
+    replay(el.frame, "is-refresh");
+    if (annoncer) setStatus(`Modèle « ${m.nom} » appliqué. Ajoutez ${nbCases() > 1 ? "vos photos" : "votre photo"} et modifiez le texte à votre goût.`);
+    return true;
+  }
+
+  // Finition ajoutée depuis l'admin (carte créée par finitions-en-ligne.js) : seule la finition change
+  function appliquerFinition(cle) {
+    const radio = form.querySelector(`input[name="finish"][value="${cle}"]`);
+    if (!radio) return false;
+    radio.checked = true;
+    renderOptions();
+    replay(el.frame, "is-refresh");
+    setStatus(`Finition « ${C.libelles.finish[cle]} » appliquée. Ajoutez votre photo et votre texte.`);
+    return true;
+  }
+
+  document.addEventListener("click", e => {
+    const lien = e.target.closest("a[data-modele], a[data-finition]");
+    if (!lien) return;
+    const ok = lien.dataset.modele ? appliquerModele(lien.dataset.modele) : appliquerFinition(lien.dataset.finition);
+    if (!ok) return;
+    e.preventDefault();
+    hideSend();
+    $("configurateur").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  /* ----- Actualiser ----- */
   const resetIcon = el.reset.querySelector("svg");
   el.reset.addEventListener("click", () => replay(resetIcon, "is-spin"));
   form.addEventListener("reset", () => {
     // Le navigateur remet les champs à leur valeur d'origine juste après cet événement
     setTimeout(() => {
-      clearPhoto();
+      cases.forEach(clearCase);
+      el.zoom.min = 1;
+      el.zoom.value = 1;
       customSize = null;
       el.custom.classList.remove("is-valid", "is-invalid");
       restore(el.customOk);
+      restore(el.download);
       hideSend();
       renderOptions();
       renderCaption();
       renderPrice();
+      select(cases[0]);
       setStatus("");
     });
   });
@@ -333,21 +519,23 @@
   /* ----- Image du cadre (utilisée par « Télécharger » et par l'étape 2) ----- */
   async function renderFrame() {
     const css = getComputedStyle(el.frame);
+    const encre = getComputedStyle(el.caption); // couleur choisie (ou blanche sur les photos)
     return Site.dessinerCadre({
       finish: val("finish"),
       font: val("font"),
       ratio: ratio(),
       colors: {
         matBg: css.getPropertyValue("--mat-bg").trim(),
-        ink: css.getPropertyValue("--ink").trim(),
-        inkSoft: css.getPropertyValue("--ink-soft").trim()
+        ink: encre.getPropertyValue("--ink").trim(),
+        inkSoft: encre.getPropertyValue("--ink-soft").trim()
       },
       title: el.title.value,
       sub: el.sub.value,
-      img: el.img,
-      zoom: view.zoom,
-      px: view.px,
-      py: view.py,
+      textPos: val("textpos"),
+      layout: nbCases(),
+      cases: visibles().map(c => c.photo.ok
+        ? { img: c.img, zoom: c.view.zoom, px: c.view.px, py: c.view.py }
+        : null),
       taille: C.exportTaille
     });
   }
@@ -364,13 +552,26 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  // Signale les cases encore vides (et sélectionne la première)
+  function signalerVides() {
+    const vides = visibles().filter(c => !c.photo.ok);
+    if (!vides.length) return false;
+    select(vides[0]);
+    vides.forEach(c => replay(c.el, "is-refresh"));
+    replay(el.upload, "is-attention");
+    return true;
+  }
+
   /* ----- Télécharger l'image du cadre ----- */
   el.download.addEventListener("click", async () => {
     if (el.download.classList.contains("is-loading")) return;
-    if (!photo.ok) {
-      setStatus("Ajoutez d'abord votre photo pour télécharger votre cadre.", true);
+    if (!complet()) {
+      const n = nbCases(), manque = n - remplies().length;
+      setStatus(n > 1
+        ? `Ajoutez encore ${manque} photo(s) pour compléter votre collage avant de le télécharger.`
+        : "Ajoutez d'abord votre photo pour télécharger votre cadre.", true);
       replay(el.download, "is-shake");
-      replay(el.upload, "is-attention");
+      signalerVides();
       return;
     }
     flash(el.download, SPINNER + " Préparation…", "is-loading");
@@ -396,21 +597,28 @@
     const formatTxt = format === "custom"
       ? `Sur mesure (${cm(customSize[0])} × ${cm(customSize[1])} cm)`
       : C.formats[format].label;
+    const n = nbCases();
     const t = el.title.value.trim(), s = el.sub.value.trim();
+    const position = n > 1 ? L.textpos[val("textpos")].replace("la photo", "les photos") : L.textpos[val("textpos")];
+    const nbPhotos = n > 1 ? "mes photos" : "ma photo";
     const lignes = [
       "Bonjour, je souhaite commander un cadre photo personnalisé :",
+      `• Mise en page : ${L.layout[n]}`,
       `• Finition : ${L.finish[val("finish")]}`,
       `• Passe-partout : ${L.mat[val("mat")]}`,
       `• Format : ${formatTxt}, ${L.orient[val("orient")]}`,
       ...(t || s
-        ? [`• Texte : « ${[t, s].filter(Boolean).join(" / ")} »`, `• Style d'écriture : ${L.font[val("font")]}`]
+        ? [
+            `• Texte : « ${[t, s].filter(Boolean).join(" / ")} »`,
+            `• Style d'écriture : ${L.font[val("font")]}, couleur ${L.ink[val("ink")].toLowerCase()}, ${position}`
+          ]
         : ["• Texte : aucun"]),
       `• Quantité : ${qty()}`,
       `• Prix indicatif : ${el.price.textContent}`,
       "",
-      photo.ok
-        ? "Je vous envoie l'image de mon cadre et ma photo juste après ce message."
-        : "Je vous envoie ma photo juste après ce message."
+      complet()
+        ? `Je vous envoie l'image de mon cadre et ${nbPhotos} juste après ce message.`
+        : `Je vous envoie ${nbPhotos} juste après ce message.`
     ];
     flash(el.submit, SPINNER + " Ouverture de WhatsApp…", "is-loading");
     Site.whatsapp(lignes.join("\n"));
@@ -421,7 +629,7 @@
 
   /* ----- Étape 2 : envoyer l'image ----------------------------------------
      Un lien WhatsApp ne peut contenir que du texte. On propose donc :
-     - sur téléphone : le partage natif (image du cadre + photo originale) ;
+     - sur téléphone : le partage natif (image du cadre + photos originales) ;
      - sur ordinateur : copier l'image pour la coller dans WhatsApp Web ;
      - partout : télécharger l'image.
      L'image est préparée à l'avance pour que le partage parte au premier clic. */
@@ -438,8 +646,12 @@
     el.send.hidden = false;
     [el.share, el.copy, el.save].forEach(b => { restore(b); b.hidden = true; });
 
-    if (!photo.ok) {
+    if (!remplies().length) {
       el.sendText.innerHTML = "Vous n'avez pas ajouté de photo : envoyez-la directement dans la conversation WhatsApp qui vient de s'ouvrir.";
+      return;
+    }
+    if (!complet()) {
+      el.sendText.innerHTML = "Votre collage n'est pas complet : envoyez directement vos photos dans la conversation WhatsApp qui vient de s'ouvrir, ou ajoutez les photos manquantes puis commandez à nouveau.";
       return;
     }
     el.sendText.textContent = "Préparation de l'image…";
@@ -457,10 +669,11 @@
       // Téléphone : partage natif. Ordinateur : copier-coller (plus fiable avec WhatsApp Web).
       const canShare = canShareFiles && (touch || !canCopy);
       const contact = `<strong>Koukoudéyi SOLIZAMO (${numero})</strong>`;
+      const originales = nbCases() > 1 ? "Vos photos originales sont jointes aussi" : "Votre photo originale est jointe aussi";
 
       if (canShare) {
         el.share.hidden = false;
-        el.sendText.innerHTML = `Appuyez sur « Partager », choisissez <strong>WhatsApp</strong> puis la conversation avec ${contact} qui vient de s'ouvrir. Votre photo originale est jointe aussi, pour une impression bien nette.`;
+        el.sendText.innerHTML = `Appuyez sur « Partager », choisissez <strong>WhatsApp</strong> puis la conversation avec ${contact} qui vient de s'ouvrir. ${originales}, pour une impression bien nette.`;
       } else if (canCopy) {
         el.copy.hidden = false;
         el.sendText.innerHTML = `Cliquez sur « Copier l'image », puis collez-la (<strong>Ctrl + V</strong>) dans la conversation WhatsApp avec ${contact}. Vous pouvez aussi la télécharger et la glisser dans la conversation.`;
@@ -469,17 +682,18 @@
       }
       el.save.hidden = false;
     } catch {
-      el.sendText.textContent = "L'image n'a pas pu être préparée. Joignez votre photo directement dans la conversation WhatsApp.";
+      el.sendText.textContent = "L'image n'a pas pu être préparée. Joignez vos photos directement dans la conversation WhatsApp.";
     }
   }
 
   el.share.addEventListener("click", async () => {
     if (!ready) return;
-    // Image du cadre + photo originale (si le téléphone accepte plusieurs fichiers)
+    // Image du cadre + photos originales (si le téléphone accepte plusieurs fichiers)
     let files = [ready.frame];
-    if (photo.file && navigator.canShare({ files: [ready.frame, photo.file] })) files.push(photo.file);
+    const avecPhotos = [ready.frame, ...remplies().map(c => c.photo.file)];
+    if (navigator.canShare({ files: avecPhotos })) files = avecPhotos;
     try {
-      await navigator.share({ files, title: "Mon cadre personnalisé", text: "Voici l'image de mon cadre et ma photo." });
+      await navigator.share({ files, title: "Mon cadre personnalisé", text: "Voici l'image de mon cadre et mes photos." });
       flash(el.share, ICON_OK + " Image partagée", "is-success", 3000);
     } catch (err) {
       if (err.name !== "AbortError") {
@@ -511,8 +725,12 @@
   }));
 
   /* ----- Démarrage ----- */
-  renderOptions();
-  renderCaption();
-  renderPrice();
-  el.download.classList.add("is-disabled");
+  // Arrivée depuis un modèle (ex. cadres.html?modele=mariage#configurateur)
+  const modeleDemande = new URLSearchParams(location.search).get("modele");
+  if (!modeleDemande || !appliquerModele(modeleDemande)) {
+    renderOptions();
+    renderCaption();
+    renderPrice();
+  }
+  renderActive();
 })();

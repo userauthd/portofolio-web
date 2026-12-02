@@ -11,28 +11,35 @@
     var(--navy-800);
 }
 
-.frames-gallery { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; align-items: start; }
+/* 5 modèles par ligne ; les finitions ajoutées depuis l'admin passent à la ligne, centrées */
+.frames-gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; align-items: flex-start; }
 .frame-item {
-  position: relative; display: block; padding: 0; border-radius: 14px; overflow: hidden;
-  border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform .3s, border-color .3s;
+  flex: 0 0 calc((100% - 80px) / 5);
+  position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
+  background: var(--navy-700); border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform .3s, border-color .3s;
 }
 .frame-item:nth-child(even) { margin-top: 40px; }
+.frame-zoom { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; }
 .frame-item img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .5s ease; }
-.frame-item span {
+.frame-zoom span {
   position: absolute; left: 10px; bottom: 10px; font-size: .75rem; font-weight: 600;
   padding: 5px 10px; border-radius: 999px; background: rgba(7, 18, 34, .88); color: #fff;
 }
-.frame-item:hover, .frame-item:focus-visible { transform: translateY(-6px); border-color: rgba(245, 158, 11, .5); }
-.frame-item:hover img, .frame-item:focus-visible img { transform: scale(1.04); }
+.frame-item:hover, .frame-item:focus-within { transform: translateY(-6px); border-color: rgba(245, 158, 11, .5); }
+.frame-item:hover img, .frame-zoom:focus-visible img { transform: scale(1.04); }
+/* « Personnaliser » : remplit le configurateur avec ce modèle */
+.frame-use {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px;
+  font-size: .82rem; font-weight: 600; color: var(--orange); border-top: 1px solid var(--line);
+  transition: background .2s, color .2s;
+}
+.frame-use::after { content: "→"; transition: transform .2s; }
+.frame-use:hover, .frame-use:focus-visible { background: rgba(245, 158, 11, .12); color: #fff; }
+.frame-use:hover::after { transform: translateX(3px); }
 
 .frames-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 64px; }
 .frames-card { background: var(--navy-700); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
 .frames-card h3 { font-size: 1.1rem; margin-bottom: 16px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips li {
-  font-size: .85rem; padding: 6px 12px; border-radius: 999px; color: var(--text);
-  background: rgba(245, 158, 11, .08); border: 1px solid rgba(245, 158, 11, .25);
-}
 .finishes, .formats { display: grid; gap: 12px; }
 .finishes li { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .95rem; }
 .swatch { flex: none; width: 30px; height: 30px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
@@ -62,7 +69,7 @@
 }
 @media (max-width: 860px) {
   .frames-gallery {
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px;
+    display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px;
     padding-bottom: 12px; margin-inline: -20px; padding-inline: 20px; scrollbar-width: thin;
   }
   .frame-item { flex: 0 0 62%; scroll-snap-align: center; }
@@ -133,23 +140,49 @@
     linear-gradient(135deg, #fbe6a2, #c39232 25%, #fff4c4 45%, #a97a22 70%, #e8c873);
 }
 .cfg-frame[data-finish="gold"] .cfg-mat { box-shadow: inset 0 3px 10px rgba(0,0,0,.35); }
+/* Finitions ajoutées depuis l'admin : fond posé par finitions-en-ligne.js */
+.cfg-frame[data-dyn] .cfg-mat { box-shadow: 0 0 0 4px var(--filet, transparent), inset 0 3px 8px rgba(0,0,0,.28); }
 
 /* Passe-partout */
 .cfg-frame[data-mat="white"] { --mat-bg: #ffffff; }
 .cfg-frame[data-mat="black"] { --mat-bg: #151515; --ink: #f3ead7; --ink-soft: #d4a640; }
 .cfg-frame[data-mat="navy"]  { --mat-bg: #14213a; --ink: #e9c96f; --ink-soft: #cfd7e6; }
 
+/* Couleur du texte choisie (« Auto » garde la couleur du passe-partout) */
+.cfg-frame[data-ink="gold"]     { --ink: #b8892e; --ink-soft: #c9a24a; }
+.cfg-frame[data-ink="black"]    { --ink: #1c1712; --ink-soft: #4a4038; }
+.cfg-frame[data-ink="white"]    { --ink: #ffffff; --ink-soft: #efe6d2; }
+.cfg-frame[data-ink="bordeaux"] { --ink: #7b1e2e; --ink-soft: #96404c; }
+
 .cfg-mat {
-  height: 100%; display: flex; flex-direction: column; gap: 4%;
+  position: relative; height: 100%; display: flex; flex-direction: column; gap: 4%;
   padding: 9% 9% 6%; background: var(--mat-bg); transition: background .3s;
 }
+/* Zone des photos : les cases sont placées en JS (même calcul que le téléchargement) */
+.cfg-photos { position: relative; flex: 1; min-height: 0; }
 .cfg-photo {
-  position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none;
   background: #e6dfd2; box-shadow: 0 0 0 1px rgba(0,0,0,.12); contain: strict;
 }
-.cfg-photo.has-img { cursor: grab; }
+.cfg-photo[hidden] { display: none; }
+.cfg-frame:not([data-layout="1"]) .cfg-photo.is-active { outline: 2px solid var(--orange); outline-offset: 2px; }
+.cfg-frame:not([data-layout="1"]) .cfg-placeholder { font-size: .7rem; gap: 4px; }
+.cfg-frame:not([data-layout="1"]) .cfg-placeholder svg { width: 24px; height: 24px; }
+
+/* Position du texte */
+.cfg-frame[data-textpos="above"] .cfg-mat { padding: 6% 9% 9%; }
+.cfg-frame[data-textpos="above"] .cfg-caption { order: -1; }
+.cfg-frame[data-textpos="over"] .cfg-caption {
+  /* posé en bas des photos ; les marges en % suivent la largeur, comme le padding du passe-partout */
+  position: absolute; left: 9%; right: 9%; bottom: 0; margin-bottom: 6%;
+  padding: 16% 5% 5%; pointer-events: none;
+  background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.6));
+  text-shadow: 0 1px 3px rgba(0,0,0,.5);
+}
+.cfg-frame[data-textpos="over"][data-ink="auto"] .cfg-caption { --ink: #ffffff; --ink-soft: #f3e3bf; }
+.cfg-photo.has-img { cursor: grab; background: #fff; } /* marges blanches quand la photo est dézoomée */
 .cfg-photo.is-dragging { cursor: grabbing; }
-.cfg-frame[data-mat="black"] .cfg-photo, .cfg-frame[data-mat="navy"] .cfg-photo { background: #2a3346; }
+.cfg-frame[data-mat="black"] .cfg-photo:not(.has-img), .cfg-frame[data-mat="navy"] .cfg-photo:not(.has-img) { background: #2a3346; }
 /* Taille et position calculées en JS : le recadrage et le zoom ne font que
    déplacer l'image (transform), sans repeindre le cadre. */
 .cfg-photo img {
@@ -189,6 +222,13 @@
 .cfg-zoom[hidden] { display: none; }
 .cfg-zoom input { accent-color: var(--orange); }
 .cfg-zoom small { grid-column: 1 / -1; font-size: .78rem; }
+.cfg-zoom { grid-template-columns: auto 1fr auto; }
+.cfg-fit {
+  font-size: .78rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  color: var(--text); border: 1px solid rgba(255,255,255,.2); transition: border-color .2s, color .2s;
+}
+.cfg-fit:hover, .cfg-fit[aria-pressed="true"] { border-color: var(--orange); color: var(--orange); }
+.cfg-fit[hidden] { display: none; }
 
 .cfg-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .cfg-options label { position: relative; cursor: pointer; }
@@ -203,6 +243,11 @@
 .cfg-options input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
 .cfg-options .swatch { width: 18px; height: 18px; border-radius: 4px; }
 .cfg-options .dot { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.cfg-options .dot-auto { background: conic-gradient(#c9a24a 0 25%, #1c1712 0 50%, #ffffff 0 75%, #7b1e2e 0); }
+.cfg-options .lay { width: 18px; height: 18px; fill: currentColor; opacity: .85; }
+.cfg-sublabel { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.cfg-help { font-size: .78rem; color: var(--muted); }
+.cfg-help[hidden] { display: none; }
 .f-serif { font-family: "Playfair Display", Georgia, serif; }
 .cfg-options .f-script { font-family: "Great Vibes", cursive; font-size: 1.1rem; padding-block: 5px; }
 .f-modern { font-family: var(--font-head); letter-spacing: .06em; }

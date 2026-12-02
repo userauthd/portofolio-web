@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration — Koukoudéyi SOLIZAMO</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1a2e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/sections.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/cadre-rendu.js" defer></script>
+  <script src="assets/js/admin.js" defer></script>
+  <script src="assets/js/admin-cadres.js" defer></script>
+</head>
+<body class="admin">
+  <!-- Page d'administration : non référencée par Google, absente du menu.
+       Adresse : admin.html -->
+  <header class="admin-bar">
+    <div class="container admin-bar-inner">
+      <a href="index.html" class="logo"><span class="logo-mark">KS</span><span class="admin-title">Administration</span></a>
+      <div class="admin-bar-actions">
+        <a href="realisations.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Voir le site</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="deconnexion" hidden>Se déconnecter</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <p class="admin-status" id="statut" role="status" aria-live="polite"></p>
+
+    <!-- ===== Connexion ===== -->
+    <form class="admin-card admin-login" id="connexion" hidden novalidate>
+      <h1>Connexion</h1>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="mdp">Mot de passe</label>
+        <input id="mdp" name="mdp" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Se connecter</button>
+    </form>
+
+    <!-- ===== Espace administrateur ===== -->
+    <div id="espace" hidden>
+      <div class="admin-tabs" role="tablist" aria-label="Rubriques">
+        <button type="button" role="tab" id="tab-projets" aria-controls="onglet-projets" aria-selected="true">Projets</button>
+        <button type="button" role="tab" id="tab-cadres" aria-controls="onglet-cadres" aria-selected="false">Finitions de cadres</button>
+      </div>
+
+      <section id="onglet-projets" role="tabpanel" aria-labelledby="tab-projets">
+      <div class="admin-head">
+        <h1>Mes projets</h1>
+        <button type="button" class="btn btn-primary" id="nouveau">+ Nouveau projet</button>
+      </div>
+
+      <dl class="admin-stats">
+        <div><dt>En ligne</dt><dd id="nb-publies">0</dd></div>
+        <div><dt>À la une</dt><dd id="nb-une">0</dd></div>
+        <div><dt>Brouillons</dt><dd id="nb-brouillons">0</dd></div>
+      </dl>
+
+      <!-- Formulaire d'ajout / de modification -->
+      <form class="admin-card admin-form" id="projet" hidden novalidate>
+        <h2 id="projet-titre">Nouveau projet</h2>
+
+        <div class="field">
+          <label for="titre">Titre</label>
+          <input id="titre" name="titre" required maxlength="120" placeholder="Ex. Logo Boulangerie du Port">
+        </div>
+        <div class="field">
+          <label for="description">Description <small>(facultatif)</small></label>
+          <textarea id="description" name="description" maxlength="300" rows="2" placeholder="Une phrase sur le projet ou le client"></textarea>
+        </div>
+
+        <fieldset class="field">
+          <legend>Catégories</legend>
+          <div class="admin-checks" id="categories"></div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Images <small>(la première sert de miniature)</small></legend>
+          <ul class="admin-images" id="images"></ul>
+          <label class="btn btn-ghost btn-sm admin-upload">
+            Ajouter des images
+            <input type="file" id="fichiers" accept="image/*" multiple>
+          </label>
+          <p class="admin-hint">Les images sont réduites et converties en WebP avant l'envoi : pas besoin de les préparer.</p>
+        </fieldset>
+
+        <div class="field">
+          <label for="cadrage">Affichage de la miniature</label>
+          <select id="cadrage" name="cadrage">
+            <option value="">Remplir le cadre (photos, visuels)</option>
+            <option value="fit-top">Montrer le haut (affiches, planches A4)</option>
+            <option value="fit-contain">Image entière sur fond clair (logos, bannières)</option>
+          </select>
+        </div>
+
+        <div class="admin-checks">
+          <label><input type="checkbox" id="publie" checked> Visible sur le site</label>
+          <label><input type="checkbox" id="une"> À la une (affiché aussi sur l'accueil)</label>
+        </div>
+
+        <div class="admin-actions">
+          <button type="submit" class="btn btn-primary" id="enregistrer">Enregistrer</button>
+          <button type="button" class="btn btn-ghost" id="annuler">Annuler</button>
+        </div>
+      </form>
+
+      <ul class="admin-list" id="liste"></ul>
+      <p class="admin-hint admin-empty" id="vide" hidden>
+        Aucun projet ajouté pour l'instant. Les projets déjà présents dans le site restent affichés ;
+        ceux ajoutés ici apparaîtront en premier.
+      </p>
+      </section>
+
+      <!-- ===== Finitions de cadres (configurateur de la page Cadres photo) ===== -->
+      <section id="onglet-cadres" role="tabpanel" aria-labelledby="tab-cadres" hidden>
+        <div class="admin-head">
+          <h1>Finitions de cadres</h1>
+          <button type="button" class="btn btn-primary" id="cadre-nouveau">+ Nouvelle finition</button>
+        </div>
+        <p class="admin-hint admin-intro">
+          Ces finitions s'ajoutent aux 4 finitions de base dans le configurateur (page Cadres photo),
+          au même prix.
+        </p>
+
+        <form class="admin-card admin-form" id="cadre" hidden novalidate>
+          <h2 id="cadre-titre">Nouvelle finition</h2>
+          <div class="admin-cadre-grid">
+            <div class="admin-cadre-champs">
+              <div class="field">
+                <label for="cadre-nom">Nom affiché au client</label>
+                <input id="cadre-nom" required maxlength="40" placeholder="Ex. Bois clair sculpté">
+              </div>
+
+              <fieldset class="field">
+                <legend>Type de finition</legend>
+                <div class="admin-checks">
+                  <label><input type="radio" name="cadre-mode" value="photo" checked> Photo d'un échantillon</label>
+                  <label><input type="radio" name="cadre-mode" value="couleurs"> Couleurs</label>
+                </div>
+              </fieldset>
+
+              <div id="mode-photo" class="admin-mode">
+                <label class="btn btn-ghost btn-sm admin-upload">
+                  Choisir la photo de l'échantillon
+                  <input type="file" id="ech-fichier" accept="image/*">
+                </label>
+                <div class="admin-ech" id="ech-zone" hidden>
+                  <canvas id="ech-canvas"></canvas>
+                  <p class="admin-hint admin-ech-aide">
+                    Comme dans Photoshop : chaque <strong>angle</strong> se déplace seul (les autres restent fixes) :
+                    posez-les sur les 4 coins de la moulure, la perspective est corrigée automatiquement.
+                    Poignée de côté : déplace ce côté · intérieur : déplace la zone · juste à l'extérieur
+                    d'un angle : tourne la photo (Maj : pas de 1°) · ailleurs : nouveau rectangle.
+                    <span class="trait-orange">Orange</span> : bord extérieur du cadre ·
+                    <span class="trait-bleu">bleu</span> : côté photo.
+                  </p>
+                  <div class="field">
+                    <label for="ech-redresser">Redresser la photo <output id="ech-angle">0°</output></label>
+                    <input type="range" id="ech-redresser" min="-45" max="45" step="0.25" value="0">
+                  </div>
+                  <div class="admin-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="ech-tourner">↻ Tourner d'un quart de tour</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ech-tout">Toute la photo</button>
+                  </div>
+                </div>
+                <p class="admin-hint">
+                  Photographiez un morceau droit de la moulure, bien de face. Tournez la photo pour que
+                  le bord extérieur soit en haut, redressez-la si elle penche, puis encadrez uniquement la moulure : le reste de la photo (sol, mur, table) est ignoré.
+                  Le cadre complet est assemblé automatiquement, avec des coins à 45°.
+                </p>
+              </div>
+
+              <div id="mode-couleurs" class="admin-mode" hidden>
+                <div class="admin-colors">
+                  <label>Couleur 1 <input type="color" id="cadre-c1" value="#2a2a2a"></label>
+                  <label>Couleur 2 <input type="color" id="cadre-c2" value="#0d0d0d"></label>
+                </div>
+                <div class="field">
+                  <label for="cadre-effet">Effet</label>
+                  <select id="cadre-effet">
+                    <option value="uni">Uni (laqué)</option>
+                    <option value="bois">Veines de bois</option>
+                    <option value="strie">Stries (métal brossé)</option>
+                    <option value="perles">Perles dorées</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="admin-checks">
+                <label><input type="checkbox" id="cadre-filet"> Filet intérieur</label>
+                <label><input type="color" id="cadre-filet-couleur" value="#d4a640" aria-label="Couleur du filet"></label>
+              </div>
+              <div class="admin-checks">
+                <label><input type="checkbox" id="cadre-publie" checked> Proposée aux clients</label>
+              </div>
+            </div>
+
+            <figure class="admin-cadre-apercu">
+              <canvas id="cadre-apercu" width="260" height="340"></canvas>
+              <figcaption class="admin-hint">Aperçu</figcaption>
+            </figure>
+          </div>
+
+          <div class="admin-actions">
+            <button type="submit" class="btn btn-primary" id="cadre-enregistrer">Enregistrer</button>
+            <button type="button" class="btn btn-ghost" id="cadre-annuler">Annuler</button>
+          </div>
+        </form>
+
+        <ul class="admin-list" id="cadres-liste"></ul>
+        <p class="admin-hint admin-empty" id="cadres-vide" hidden>Aucune finition ajoutée pour l'instant.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

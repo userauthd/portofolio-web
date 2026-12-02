@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réalisations — Koukoudéyi SOLIZAMO</title>
+  <meta name="description" content="Logos, affiches, bâches, faire-part, visuels pour les réseaux sociaux et cadres photo réalisés pour des clients au Togo.">
+  <meta name="theme-color" content="#0b1a2e">
+
+  <!-- Partage réseaux sociaux -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Réalisations — Koukoudéyi SOLIZAMO">
+  <meta property="og:description" content="Logos, affiches, bâches, faire-part, visuels pour les réseaux sociaux et cadres photo réalisés pour des clients au Togo.">
+  <meta property="og:image" content="images/partage.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://yizvspzampporstsqkut.supabase.co" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/sections.css">
+
+  <!-- Scripts : chargés en différé (n'empêchent pas l'affichage de la page) -->
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/portfolio.js" defer></script>
+  <script src="assets/js/projets-en-ligne.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <!-- Généré par outils/pages.py : modifier partials/entete.html -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="index.html" class="logo" aria-label="Accueil">
+        <span class="logo-mark">KS</span>
+        <span class="logo-text">Koukoudéyi <strong>SOLIZAMO</strong></span>
+      </a>
+
+      <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="nav" class="nav">
+        <ul>
+          <li><a href="a-propos.html">À propos</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="realisations.html" class="is-active" aria-current="page">Réalisations</a></li>
+          <li><a href="cadres.html">Cadres photo</a></li>
+          <li><a href="entreprises.html">Entreprises</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+        <a href="cv.pdf" class="btn btn-outline btn-sm" target="_blank" rel="noopener">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/></svg>
+          Télécharger le CV
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- @contenu -->
+    <!-- ===== Réalisations ===== -->
+    <section id="projets" class="section">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow">Réalisations</p>
+          <h1>Une sélection de projets clients</h1>
+          <p class="section-sub">Cliquez sur un projet pour l'afficher en grand.</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filtrer les projets">
+          <button class="filter is-active" data-filter="all" aria-pressed="true">Tout</button>
+          <button class="filter" data-filter="identite" aria-pressed="false">Identité visuelle</button>
+          <button class="filter" data-filter="affiches" aria-pressed="false">Affiches & flyers</button>
+          <button class="filter" data-filter="grand-format" aria-pressed="false">Grand format</button>
+          <button class="filter" data-filter="evenements" aria-pressed="false">Événements</button>
+          <button class="filter" data-filter="reseaux" aria-pressed="false">Réseaux sociaux</button>
+          <button class="filter" data-filter="print" aria-pressed="false">Print & objets</button>
+          <button class="filter" data-filter="cadres" aria-pressed="false">Cadres photo</button>
+        </div>
+
+        <!--
+          Pour ajouter un projet : copier un bloc <figure>.
+          data-une    : (facultatif) affiche aussi le projet sur l'accueil (6 au maximum),
+                        puis lancer : python outils/pages.py
+          data-cat    : une ou plusieurs catégories séparées par un espace
+          data-images : les images du projet (dans images/web/), séparées par |
+          La miniature affichée est le fichier « -thumb » de la première image.
+        -->
+        <div class="projects">
+          <figure class="project" data-une id="projet-cadres" data-cat="cadres print"
+                  data-images="cadre-merci-papa.webp|cadre-mariage.webp|cadre-anniversaire-maman.webp|cadre-collage-famille.webp|cadre-diplome.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : Cadres photo personnalisés">
+              <img src="images/web/cadre-merci-papa-thumb.webp" width="640" height="800" loading="lazy" decoding="async" alt="Cadre blanc et or personnalisé « Merci Papa »">
+            </button>
+            <figcaption>
+              <span class="project-cat">Cadres photo · Impression & encadrement</span>
+              <h3>Cadres photo personnalisés</h3>
+              <p>Fête des pères, mariage, anniversaire, famille, remise de diplôme</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-une data-cat="identite"
+                  data-images="logo-petite-madame.webp|logo-wwd.webp|logo-danger-boys.webp|logo-danger-girls.webp|logo-authentic-design.webp">
+            <button class="project-thumb fit-contain" aria-label="Voir : Création de logos">
+              <img src="images/web/logo-petite-madame-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Logo Petite Madame">
+            </button>
+            <figcaption>
+              <span class="project-cat">Identité visuelle</span>
+              <h3>Création de logos</h3>
+              <p>Petite Madame, World Wide Decoration, Danger Boys & Girls, et mon entreprise Authentic Design</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="grand-format"
+                  data-images="fidelia-couture.webp">
+            <button class="project-thumb fit-contain" aria-label="Voir : Fidelia Couture">
+              <img src="images/web/fidelia-couture-thumb.webp" width="800" height="200" loading="lazy" decoding="async" alt="Bâche Fidelia Couture, mode africaine homme, dame et enfant">
+            </button>
+            <figcaption>
+              <span class="project-cat">Grand format · Bâche 2,40 × 0,60 m</span>
+              <h3>Fidelia Couture</h3>
+              <p>Bâche d'enseigne pour un atelier de couture africaine</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="identite grand-format"
+                  data-images="menuiserie-logo.webp|menuiserie-bache.webp">
+            <button class="project-thumb fit-contain" aria-label="Voir : Menuiserie Dieu N'oublie Personne">
+              <img src="images/web/menuiserie-logo-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Logo Menuiserie Dieu N'oublie Personne">
+            </button>
+            <figcaption>
+              <span class="project-cat">Identité visuelle · Grand format</span>
+              <h3>Menuiserie Dieu N'oublie Personne</h3>
+              <p>Logo et bâche de présentation des services</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-une data-cat="identite"
+                  data-images="neo-vision.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : Neo-Vision Communication">
+              <img src="images/web/neo-vision-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Planche de projet Neo-Vision Communication">
+            </button>
+            <figcaption>
+              <span class="project-cat">Identité visuelle · Impression</span>
+              <h3>Neo-Vision Communication</h3>
+              <p>Visuels, flyers, logo, bâches, étiquettes, cartes de visite, dépliants</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="print affiches"
+                  data-images="calendrier-neo-vision-2024.webp">
+            <button class="project-thumb" aria-label="Voir : Calendrier 2024 Neo-Vision">
+              <img src="images/web/calendrier-neo-vision-2024-thumb.webp" width="800" height="552" loading="lazy" decoding="async" alt="Calendrier 2024 Neo-Vision Communication : impression numérique grand format sur traceur">
+            </button>
+            <figcaption>
+              <span class="project-cat">Print · Calendrier</span>
+              <h3>Calendrier 2024 Neo-Vision</h3>
+              <p>Calendrier publicitaire pour Neo-Vision Communication, spécialiste de l'impression grand format</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="affiches"
+                  data-images="pressing-1.webp|pressing-flyers.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : Pressing Main de Dieu">
+              <img src="images/web/pressing-1-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Affiche Pressing Main de Dieu">
+            </button>
+            <figcaption>
+              <span class="project-cat">Affiches & flyers</span>
+              <h3>Pressing Main de Dieu</h3>
+              <p>Affiche réseaux sociaux et planche de flyers A4</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-une data-cat="evenements"
+                  data-images="mariage-sibabi.webp|mariage-solizamo.webp">
+            <button class="project-thumb" aria-label="Voir : Faire-part de mariage">
+              <img src="images/web/mariage-sibabi-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Faire-part de mariage Chawal et Adjara">
+            </button>
+            <figcaption>
+              <span class="project-cat">Événements</span>
+              <h3>Faire-part de mariage</h3>
+              <p>Annonces de mariage pour les familles Sibabi & Yobi, Solizamo & Ouro-Djeri</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="affiches"
+                  data-images="sage-v12.webp|sage-v9.webp|sage-v8.webp">
+            <button class="project-thumb" aria-label="Voir : Pack logiciel Sage 100C">
+              <img src="images/web/sage-v12-thumb.webp" width="800" height="640" loading="lazy" decoding="async" alt="Visuel promotionnel Sage 100C Premium version 12">
+            </button>
+            <figcaption>
+              <span class="project-cat">Affiches & flyers</span>
+              <h3>Pack logiciel Sage 100C</h3>
+              <p>Série de visuels promotionnels pour trois versions du logiciel</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="grand-format"
+                  data-images="wetaou-store.webp">
+            <button class="project-thumb fit-contain" aria-label="Voir : Wetaou Store">
+              <img src="images/web/wetaou-store-thumb.webp" width="800" height="267" loading="lazy" decoding="async" alt="Bannière Wetaou Store : pagnes, bijoux, sacs, chaussures">
+            </button>
+            <figcaption>
+              <span class="project-cat">Grand format · Bannière</span>
+              <h3>Wetaou Store</h3>
+              <p>Bannière de boutique : pagnes, bijoux, sacs, chaussures</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="reseaux"
+                  data-images="ramadan-moubarak.webp|ramadan-j17.webp|ramadan-j18.webp|ramadan-j19.webp|ramadan-j20.webp|ramadan-j21.webp|ramadan-j24.webp">
+            <button class="project-thumb" aria-label="Voir : Série Ramadan Moubarak">
+              <img src="images/web/ramadan-j18-thumb.webp" width="709" height="800" loading="lazy" decoding="async" alt="Visuel Ramadan Moubarak, jour 18">
+            </button>
+            <figcaption>
+              <span class="project-cat">Réseaux sociaux</span>
+              <h3>Série Ramadan Moubarak</h3>
+              <p>Visuels quotidiens pour les réseaux sociaux, en français et en anglais</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="identite"
+                  data-images="world-wide-decoration.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : World Wide Decoration">
+              <img src="images/web/world-wide-decoration-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Logo et flyer pour World Wide Decoration">
+            </button>
+            <figcaption>
+              <span class="project-cat">Identité visuelle · Peinture & décoration</span>
+              <h3>World Wide Decoration</h3>
+              <p>Logo, visuels, flyers, bâche, cartes de visite</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-une data-cat="identite"
+                  data-images="helak-company.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : Helak Company">
+              <img src="images/web/helak-company-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Cartes de visite, flyer et kakémonos pour Helak Company">
+            </button>
+            <figcaption>
+              <span class="project-cat">Identité visuelle · Soudure & BTP</span>
+              <h3>Helak Company</h3>
+              <p>Visuels, flyers, bâches, cartes de visite</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-une data-cat="affiches"
+                  data-images="badia-1er-mai.webp">
+            <button class="project-thumb" aria-label="Voir : La Maison des Épices – Badia">
+              <img src="images/web/badia-1er-mai-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Affiche La Maison des Épices Badia, fête du 1er mai">
+            </button>
+            <figcaption>
+              <span class="project-cat">Affiches & flyers</span>
+              <h3>La Maison des Épices · Badia</h3>
+              <p>Visuel de vœux pour le 1er mai</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="affiches"
+                  data-images="latifa-tricoterie.webp">
+            <button class="project-thumb" aria-label="Voir : Formation en tricotage">
+              <img src="images/web/latifa-tricoterie-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Affiche de formation en tricotage, spécial vacances utiles">
+            </button>
+            <figcaption>
+              <span class="project-cat">Affiches & flyers</span>
+              <h3>Formation en tricotage</h3>
+              <p>Affiche d'inscription « Spécial vacances utiles »</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="grand-format evenements"
+                  data-images="mariage-lady.webp">
+            <button class="project-thumb" aria-label="Voir : Bâche de mariage Assou & Bénédicte">
+              <img src="images/web/mariage-lady-thumb.webp" width="764" height="800" loading="lazy" decoding="async" alt="Bâche de mariage Assou et Bénédicte">
+            </button>
+            <figcaption>
+              <span class="project-cat">Grand format · 1,72 × 1,80 m</span>
+              <h3>Mariage Assou & Bénédicte</h3>
+              <p>Bâche décorative imprimée pour la cérémonie</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="grand-format"
+                  data-images="piment-rouge.webp">
+            <button class="project-thumb fit-contain" aria-label="Voir : Piment Rouge">
+              <img src="images/web/piment-rouge-thumb.webp" width="800" height="343" loading="lazy" decoding="async" alt="Bannière Piment Rouge Togo">
+            </button>
+            <figcaption>
+              <span class="project-cat">Grand format · Étiquette produit</span>
+              <h3>Piment Rouge</h3>
+              <p>Habillage produit et bannière pour une marque de piment</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="evenements print"
+                  data-images="gala-king-queen.webp">
+            <button class="project-thumb" aria-label="Voir : Soirée gala King & Queen">
+              <img src="images/web/gala-king-queen-thumb.webp" width="549" height="800" loading="lazy" decoding="async" alt="Badge de la soirée gala King & Queen">
+            </button>
+            <figcaption>
+              <span class="project-cat">Événements · Badge 7,2 × 10,5 cm</span>
+              <h3>Soirée gala King & Queen</h3>
+              <p>Badge d'accès imprimé pour une soirée de gala</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="reseaux"
+                  data-images="djoumah-1.webp|djoumah-2.webp|djoumah-3.webp|djoumah-4.webp|djoumah-5.webp|eid-mubarak.webp|arafat.webp">
+            <button class="project-thumb" aria-label="Voir : Vœux Djoumah & Eid">
+              <img src="images/web/djoumah-3-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Visuel Djoumah Moubarak">
+            </button>
+            <figcaption>
+              <span class="project-cat">Réseaux sociaux</span>
+              <h3>Vœux Djoumah, Eid & Arafat</h3>
+              <p>Série de visuels de vœux hebdomadaires et de fêtes</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="reseaux"
+                  data-images="hommage-8-mars.webp|visuels-1.webp|visuels-2.webp|visuels-3.webp|visuels-4.webp">
+            <button class="project-thumb" aria-label="Voir : Visuels réseaux sociaux">
+              <img src="images/web/hommage-8-mars-thumb.webp" width="800" height="800" loading="lazy" decoding="async" alt="Visuel d'hommage pour le 8 mars">
+            </button>
+            <figcaption>
+              <span class="project-cat">Réseaux sociaux</span>
+              <h3>Visuels & messages</h3>
+              <p>Hommage du 8 mars, programme de mariage, messages de vœux</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="print"
+                  data-images="carte-sgt.webp">
+            <button class="project-thumb fit-contain" aria-label="Voir : Cartes de visite">
+              <img src="images/web/carte-sgt-thumb.webp" width="800" height="518" loading="lazy" decoding="async" alt="Carte de visite SGT">
+            </button>
+            <figcaption>
+              <span class="project-cat">Print</span>
+              <h3>Cartes de visite</h3>
+              <p>Cartes professionnelles sobres et lisibles</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="print"
+                  data-images="etiquette-femmes-chic.webp|etiquettes-1.webp|etiquettes-2.webp">
+            <button class="project-thumb" aria-label="Voir : Étiquettes personnalisées">
+              <img src="images/web/etiquette-femmes-chic-thumb.webp" width="800" height="560" loading="lazy" decoding="async" alt="Étiquette Ramadan Kareem, Don des Femmes Chic d'Allemagne">
+            </button>
+            <figcaption>
+              <span class="project-cat">Print · Étiquettes 10 × 7 cm</span>
+              <h3>Étiquettes personnalisées</h3>
+              <p>Dons, anniversaires, vœux et événements</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="print evenements"
+                  data-images="mariage-porte-cle.webp|mariage-autocollant.webp|tshirt-danger.webp">
+            <button class="project-thumb" aria-label="Voir : Objets personnalisés">
+              <img src="images/web/mariage-porte-cle-thumb.webp" width="800" height="500" loading="lazy" decoding="async" alt="Porte-clés personnalisé pour un mariage">
+            </button>
+            <figcaption>
+              <span class="project-cat">Print & objets</span>
+              <h3>Objets personnalisés</h3>
+              <p>Porte-clés et autocollants de mariage, t-shirts</p>
+            </figcaption>
+          </figure>
+
+          <figure class="project" data-cat="affiches"
+                  data-images="affiches-1.webp|affiches-2.webp">
+            <button class="project-thumb fit-top" aria-label="Voir : Planches d'affiches">
+              <img src="images/web/affiches-2-thumb.webp" width="600" height="849" loading="lazy" decoding="async" alt="Affiches Electric Challenge, Resto Chez Robinet, Smartech">
+            </button>
+            <figcaption>
+              <span class="project-cat">Affiches & flyers</span>
+              <h3>Commerces & événements</h3>
+              <p>Djamila Fashion, Hanael Création, Electric Challenge, Chez Robinet, Smartech</p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="more">
+          <button class="btn btn-ghost" id="show-more" hidden>Voir tous les projets</button>
+        </div>
+      </div>
+    </section>
+  <!-- /@contenu -->
+  </main>
+
+  <!-- Généré par outils/pages.py : modifier partials/pied.html -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year">2026</span> Koukoudéyi SOLIZAMO · Authentic Design. Tous droits réservés.</p>
+      <ul class="footer-links">
+        <li><a href="realisations.html">Réalisations</a></li>
+        <li><a href="cadres.html">Cadres photo</a></li>
+        <li><a href="entreprises.html">Entreprises</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <a href="#top" class="back-top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <!-- ===== Bouton WhatsApp flottant ===== -->
+  <a href="https://wa.me/22893996008" class="wa-float" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>
+  </a>
+
+  <!-- ===== Visionneuse ===== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse de projet" hidden>
+    <button class="lb-btn lb-close" aria-label="Fermer">&times;</button>
+    <button class="lb-btn lb-prev" aria-label="Projet précédent">&#8249;</button>
+    <figure class="lb-figure">
+      <img id="lb-img" alt="">
+      <figcaption id="lb-caption"></figcaption>
+    </figure>
+    <button class="lb-btn lb-next" aria-label="Projet suivant">&#8250;</button>
+  </div>
+</body>
+</html>

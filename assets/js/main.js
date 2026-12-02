@@ -32,20 +32,6 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ----- Lien actif dans la navigation ----- */
-  const navLinks = [...nav.querySelectorAll("ul a")];
-  const sectionObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      navLinks.forEach(a =>
-        a.classList.toggle("is-active", a.getAttribute("href") === "#" + entry.target.id)
-      );
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  navLinks
-    .map(a => document.querySelector(a.getAttribute("href")))
-    .forEach(s => s && sectionObserver.observe(s));
-
   /* ----- Apparition progressive ----- */
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -57,15 +43,28 @@
   }, { threshold: 0.12 });
   document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-  /* ----- Boutons « Demander un devis » : pré-remplit le type de projet ----- */
-  const serviceSelect = document.getElementById("service");
-  document.querySelectorAll("[data-service]").forEach(btn =>
-    btn.addEventListener("click", () => { serviceSelect.value = btn.dataset.service; })
-  );
+  /* ----- Sites des entreprises (page Entreprises) -----
+     Adresse renseignée dans config.js → bouton « Visiter le site » */
+  const sites = Site.config.sites || {};
+  document.querySelectorAll("[data-site]").forEach(btn => {
+    const url = sites[btn.dataset.site];
+    if (!url) return;
+    btn.href = url;
+    btn.hidden = false;
+    const status = document.querySelector(`[data-site-status="${btn.dataset.site}"]`);
+    if (status) status.hidden = true;
+  });
 
   /* ----- Formulaire de contact → WhatsApp ----- */
   const form = document.getElementById("contact-form");
+  if (form) initContact(form);
+
+  function initContact(form) {
   const status = document.getElementById("form-status");
+
+  // « Demander un devis » (page Services) → contact.html?service=… pré-remplit le type de projet
+  const demande = new URLSearchParams(location.search).get("service");
+  if (demande && [...form.service.options].some(o => o.value === demande)) form.service.value = demande;
 
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -91,6 +90,7 @@
     form.reset();
     status.textContent = "Votre message s'ouvrira dans WhatsApp, prêt à être envoyé.";
   });
+  }
 
   /* ----- Année du pied de page ----- */
   document.getElementById("year").textContent = new Date().getFullYear();

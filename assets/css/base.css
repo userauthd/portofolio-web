@@ -168,6 +168,9 @@ h1, h2, h3 { font-family: var(--font-head); line-height: 1.15; letter-spacing: -
    ========================================================= */
 .site-footer { border-top: 1px solid var(--line); padding: 28px 0; }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Laisse la place au bouton WhatsApp flottant */
+.site-footer { padding-bottom: 96px; }
+@media (min-width: 861px) { .site-footer { padding-bottom: 28px; } .footer-inner { padding-right: 80px; } }
 .site-footer p { color: var(--muted); font-size: .875rem; }
 .back-top { font-size: .875rem; color: var(--muted); transition: color .2s; }
 .back-top:hover { color: var(--orange); }

@@ -25,7 +25,47 @@
     return lines;
   }
 
+  /* Moulure à partir d'un échantillon photo (bord extérieur en haut de l'image).
+     L'échantillon est répété le long de chaque côté (en miroir, pour cacher les raccords)
+     et les 4 côtés sont assemblés en onglet, à 45°, comme un vrai cadre. */
+  function drawTexture(ctx, fin, fx, fy, FW, FH, b) {
+    const img = fin.texture;
+    const th = Math.max(1, Math.round(b));
+    const tw = Math.max(1, Math.round((img.naturalWidth || img.width) * th / (img.naturalHeight || img.height)));
+    const tile = document.createElement("canvas");
+    tile.width = tw * 2;
+    tile.height = th;
+    const t = tile.getContext("2d");
+    t.imageSmoothingQuality = "high";
+    t.drawImage(img, 0, 0, tw, th);
+    t.save(); t.translate(tw * 2, 0); t.scale(-1, 1); t.drawImage(img, 0, 0, tw, th); t.restore();
+    const motif = ctx.createPattern(tile, "repeat-x");
+
+    // côté : point de départ, rotation, longueur (le bord extérieur reste à l'extérieur)
+    [[fx, fy, 0, FW], [fx + FW, fy, 90, FH], [fx + FW, fy + FH, 180, FW], [fx, fy + FH, 270, FH]]
+      .forEach(([x, y, angle, L]) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle * Math.PI / 180);
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(L, 0); ctx.lineTo(L - b, b); ctx.lineTo(b, b);
+        ctx.closePath();
+        ctx.clip();
+        ctx.fillStyle = motif;
+        ctx.fillRect(0, 0, L, th);
+        // joint d'onglet
+        ctx.strokeStyle = "rgba(0,0,0,.28)";
+        ctx.lineWidth = Math.max(1, b / 90);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(b, b); ctx.stroke();
+        ctx.restore();
+      });
+  }
+
   function drawMoulure(ctx, fin, fx, fy, FW, FH, border) {
+    if (fin.texture) {
+      drawTexture(ctx, fin, fx, fy, FW, FH, border);
+      return relief(ctx, fx, fy, FW, FH);
+    }
     const g = ctx.createLinearGradient(fx, fy, fx + FW, fy + FH);
     fin.base.forEach((col, i) => g.addColorStop(i / (fin.base.length - 1), col));
     ctx.fillStyle = g;
@@ -67,7 +107,11 @@
       ctx.restore();
     }
 
-    // Relief : biseau clair en haut/gauche, sombre en bas/droite
+    relief(ctx, fx, fy, FW, FH);
+  }
+
+  // Relief : biseau clair en haut/gauche, sombre en bas/droite
+  function relief(ctx, fx, fy, FW, FH) {
     ctx.save();
     ctx.lineWidth = 4;
     ctx.strokeStyle = "rgba(255,255,255,.35)";
@@ -77,16 +121,40 @@
     ctx.restore();
   }
 
+  /* ----- Mises en page (collage) -----
+     Chaque case : [x, y, largeur, hauteur] en fraction de la zone photo.
+     Dessinées pour un cadre paysage ; en portrait, elles sont pivotées
+     (la grande photo passe en haut, les petites en dessous). */
+  const COLLAGES = {
+    1: [[0, 0, 1, 1]],
+    2: [[0, 0, .5, 1], [.5, 0, .5, 1]],
+    3: [[0, 0, .58, 1], [.58, 0, .42, .5], [.58, .5, .42, .5]],
+    4: [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]
+  };
+
+  // Cases en pixels pour une zone W × H (même calcul pour l'aperçu et le téléchargement)
+  function casesCollage(layout, W, H, portrait) {
+    const cases = COLLAGES[layout] || COLLAGES[1];
+    const g = cases.length > 1 ? Math.min(W, H) * .035 : 0; // espace entre les photos
+    return cases.map(([x, y, w, h]) => {
+      if (portrait) [x, y, w, h] = [y, x, h, w];
+      const x0 = x * W + (x > 0 ? g / 2 : 0), x1 = (x + w) * W - (x + w < 1 ? g / 2 : 0);
+      const y0 = y * H + (y > 0 ? g / 2 : 0), y1 = (y + h) * H - (y + h < 1 ? g / 2 : 0);
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    });
+  }
+
   /**
    * @param {object} o
-   * @param {string} o.finish   white-gold | black | wood | gold
+   * @param {string} o.finish   white-gold | black | wood | gold, ou finition ajoutée depuis l'admin
    * @param {string} o.font     serif | script | modern
    * @param {number[]} o.ratio  [largeur, hauteur] du cadre
    * @param {{matBg:string, ink:string, inkSoft:string}} o.colors
    * @param {string} o.title, o.sub
-   * @param {HTMLImageElement} o.img
-   * @param {number} o.zoom     ≥ 1
-   * @param {number} o.px, o.py position du recadrage, de 0 à 1
+   * @param {string} o.textPos  below | above | over (texte sous, au-dessus ou sur les photos)
+   * @param {string} o.layout   1 | 2 | 3 | 4 (nombre de photos, voir COLLAGES)
+   * @param {{img:HTMLImageElement, zoom:number, px:number, py:number}[]} o.cases
+   *        une entrée par case : zoom (1 = remplit la case), px/py position du recadrage de 0 à 1
    * @param {number} o.taille   grand côté du cadre en pixels
    */
   async function dessinerCadre(o) {
@@ -143,8 +211,15 @@
     ctx.fillStyle = inner;
     ctx.fillRect(mx, my, MW, u * .025);
 
+    // Marges du passe-partout (plus large du côté opposé au texte quand il est au-dessus)
+    const over = o.textPos === "over", above = o.textPos === "above";
+    const pad = u * .09, padB = u * .06;
+    const padTop = above ? padB : pad, padBottom = above ? pad : padB;
+    const bx = mx + pad, bw = MW - pad * 2;
+    const overPad = u * .05; // marge du texte posé sur les photos
+    const textW = over ? bw - overPad * 2 : bw;
+
     // Textes : on calcule d'abord la place qu'ils prennent
-    const pad = u * .09, padB = u * .06, textW = MW - pad * 2;
     const t = o.title.trim(), s = o.sub.trim();
     const titleSize = u * (o.font === "script" ? .085 : o.font === "modern" ? .055 : .058);
     const subSize = u * (o.font === "modern" ? .03 : .035);
@@ -161,31 +236,55 @@
     ctx.font = subFont; setSpacing(subSpacing);
     const sLines = s ? wrapLines(ctx, o.font === "modern" ? s.toUpperCase() : s, textW) : [];
     const tLH = titleSize * 1.2, sLH = subSize * 1.35;
-    const capH = (tLines.length || sLines.length) ? tLines.length * tLH + sLines.length * sLH + u * .03 : 0;
+    const textH = tLines.length * tLH + sLines.length * sLH;
+    const capGap = u * .03;
+    const capH = textH && !over ? textH + capGap : 0; // texte sur les photos : il ne prend pas de place
 
-    // Photo (même calcul que l'aperçu : couvre la zone, zoom, puis recadrage)
-    const bx = mx + pad, by = my + pad, bw = MW - pad * 2, bh = MH - pad - padB - capH;
-    ctx.fillStyle = "rgba(0,0,0,.12)";
-    ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
-    const iw = o.img.naturalWidth, ih = o.img.naturalHeight;
-    const k = Math.max(bw / iw, bh / ih) * o.zoom;
-    const dw = iw * k, dh = ih * k;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(o.img, bx + (bw - dw) * o.px, by + (bh - dh) * o.py, dw, dh);
-    ctx.restore();
+    // Photos (même calcul que l'aperçu : chacune couvre sa case, zoom, puis recadrage)
+    const by = my + padTop + (above ? capH : 0), bh = MH - padTop - padBottom - capH;
+    casesCollage(o.layout, bw, bh, rh > rw).forEach((r, i) => {
+      const cs = o.cases[i];
+      const x = bx + r.x, y = by + r.y;
+      ctx.fillStyle = "rgba(0,0,0,.12)";
+      ctx.fillRect(x - 2, y - 2, r.w + 4, r.h + 4);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, r.w, r.h); ctx.clip();
+      ctx.fillStyle = cs && cs.img ? "#fff" : "#e6dfd2"; // marges blanches si la photo est dézoomée
+      ctx.fillRect(x, y, r.w, r.h);
+      if (cs && cs.img) {
+        const iw = cs.img.naturalWidth || cs.img.width, ih = cs.img.naturalHeight || cs.img.height; // <img> ou <canvas>
+        const k = Math.max(r.w / iw, r.h / ih) * cs.zoom;
+        const dw = iw * k, dh = ih * k;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(cs.img, x + (r.w - dw) * cs.px, y + (r.h - dh) * cs.py, dw, dh);
+      }
+      ctx.restore();
+    });
 
     // Textes
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    let ty = by + bh + u * .03;
+    let ty = above ? my + padTop : by + bh + capGap;
+    if (over && textH) {
+      // Voile dégradé en bas des photos pour que le texte reste lisible
+      ty = by + bh - overPad - textH;
+      const top = ty - u * .12;
+      const voile = ctx.createLinearGradient(0, top, 0, by + bh);
+      voile.addColorStop(0, "rgba(0,0,0,0)");
+      voile.addColorStop(1, "rgba(0,0,0,.6)");
+      ctx.fillStyle = voile;
+      ctx.fillRect(bx, top, bw, by + bh - top);
+      ctx.shadowColor = "rgba(0,0,0,.5)";
+      ctx.shadowBlur = u * .012;
+      ctx.shadowOffsetY = u * .003;
+    }
     ctx.font = titleFont; setSpacing(titleSpacing);
     ctx.fillStyle = o.font === "script" ? o.colors.inkSoft : o.colors.ink;
     tLines.forEach(line => { ctx.fillText(line, mx + MW / 2, ty + tLH / 2); ty += tLH; });
     ctx.font = subFont; setSpacing(subSpacing);
     ctx.fillStyle = o.colors.inkSoft;
     sLines.forEach(line => { ctx.fillText(line, mx + MW / 2, ty + sLH / 2); ty += sLH; });
+    ctx.shadowColor = "transparent";
 
     // Reflet du verre
     const glass = ctx.createLinearGradient(mx, my, mx + MW, my + MH);
@@ -200,5 +299,22 @@
     return c;
   }
 
+  /* Finition ajoutée depuis l'admin (table « cadres ») → même format que FINITIONS.
+     texture : image de l'échantillon déjà chargée (mode photo). */
+  const EFFETS = { bois: "grain", strie: "stripes", perles: "beads" };
+  function finitionDepuis(d, texture) {
+    const c = d.couleurs || {};
+    const fin = { dynamique: true, fillet: c.filet ? [c.filet] : [] };
+    if (d.mode === "photo") return Object.assign(fin, { texture, base: ["#555", "#333"] });
+    const c1 = c.c1 || "#333333", c2 = c.c2 || c1;
+    fin.base = [c1, c2, c1, c2];
+    if (EFFETS[c.effet]) fin[EFFETS[c.effet]] = true;
+    return fin;
+  }
+
+  Site.finitions = FINITIONS;
+  Site.finitionDepuis = finitionDepuis;
+  Site.dessinerMoulure = drawMoulure;
   Site.dessinerCadre = dessinerCadre;
+  Site.casesCollage = casesCollage;
 })();

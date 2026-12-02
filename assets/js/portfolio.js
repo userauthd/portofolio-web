@@ -5,7 +5,9 @@
 (() => {
   "use strict";
 
-  const projects = [...document.querySelectorAll(".project")];
+  let projects = [...document.querySelectorAll(".project")];
+  const lightbox = document.getElementById("lightbox");
+  if (!lightbox) return; // page sans visionneuse
 
   /* ----- Filtres ----- */
   const filters = document.querySelectorAll(".filter");
@@ -13,7 +15,9 @@
   let currentFilter = "all";
   let expanded = false;
 
+  // Le nombre limité de projets ne s'applique que sur la page Réalisations (avec filtres)
   function applyFilter() {
+    if (!filters.length) return;
     let shown = 0;
     let matching = 0;
     projects.forEach(p => {
@@ -24,6 +28,7 @@
       if (!p.hidden) shown++;
     });
     const hiddenCount = matching - shown;
+    if (!showMoreBtn) return;
     showMoreBtn.hidden = hiddenCount <= 0;
     showMoreBtn.textContent = `Voir tous les projets (+${hiddenCount})`;
   }
@@ -39,13 +44,13 @@
     });
   });
 
-  showMoreBtn.addEventListener("click", () => {
+  if (showMoreBtn) showMoreBtn.addEventListener("click", () => {
     expanded = true;
     applyFilter();
   });
 
-  // Badge « N images » sur les projets qui en contiennent plusieurs
-  projects.forEach(p => {
+  // Badge « N images » + ouverture de la visionneuse
+  function brancher(p) {
     const count = p.dataset.images.split("|").length;
     if (count > 1) {
       const badge = document.createElement("span");
@@ -53,12 +58,28 @@
       badge.textContent = `${count} images`;
       p.querySelector(".project-thumb").appendChild(badge);
     }
-  });
+    p.querySelector(".project-thumb").addEventListener("click", () => openLightbox(p));
+  }
+  projects.forEach(brancher);
 
   applyFilter();
 
+  // Image d'un projet : fichier de images/web/, ou chemin dans le stockage en ligne
+  const srcImage = file => file.includes("/") ? Site.imageEnLigne(file) : "images/web/" + file;
+
+  // Projets ajoutés depuis l'admin (voir projets-en-ligne.js) : placés en tête.
+  // limite : nombre maximal de projets dans la grille (accueil).
+  Site.ajouterProjets = (figures, limite) => {
+    const grille = document.querySelector(".projects");
+    if (!grille || !figures.length) return;
+    grille.prepend(...figures);
+    figures.forEach(brancher);
+    projects = [...grille.querySelectorAll(".project")];
+    if (limite) projects.splice(limite).forEach(p => p.remove());
+    applyFilter();
+  };
+
   /* ----- Visionneuse ----- */
-  const lightbox = document.getElementById("lightbox");
   const lbImg = document.getElementById("lb-img");
   const lbCaption = document.getElementById("lb-caption");
   let slides = [];
@@ -74,7 +95,7 @@
       const cat = p.querySelector(".project-cat").textContent;
       images.forEach((file, i) => slides.push({
         project: p,
-        src: "images/web/" + file,
+        src: srcImage(file),
         title,
         cat,
         alt: i === 0 ? p.querySelector("img").alt : `${title}, image ${i + 1}`,
@@ -89,7 +110,11 @@
     lbImg.src = s.src;
     lbImg.alt = s.alt;
     const counter = s.total > 1 ? ` · ${s.index} / ${s.total}` : "";
-    lbCaption.innerHTML = `<strong>${s.title}</strong><span>${s.cat}${counter}</span>`;
+    const titre = document.createElement("strong");
+    const sous = document.createElement("span");
+    titre.textContent = s.title;
+    sous.textContent = s.cat + counter;
+    lbCaption.replaceChildren(titre, sous);
     const next = slides[(current + 1) % slides.length]; // précharge l'image suivante
     if (next) new Image().src = next.src;
   }
@@ -97,6 +122,10 @@
   function openLightbox(project, startIndex = 0) {
     buildSlides(project.hidden ? project : null);
     current = Math.max(0, slides.findIndex(s => s.project === project && s.index === startIndex + 1));
+    show();
+  }
+
+  function show() {
     lastFocus = document.activeElement;
     showSlide();
     lightbox.hidden = false;
@@ -106,7 +135,7 @@
 
   function closeLightbox() {
     lightbox.hidden = true;
-    lbImg.src = "";
+    lbImg.removeAttribute("src");
     document.body.classList.remove("no-scroll");
     if (lastFocus) lastFocus.focus();
   }
@@ -116,15 +145,28 @@
     showSlide();
   }
 
-  projects.forEach(p =>
-    p.querySelector(".project-thumb").addEventListener("click", () => openLightbox(p))
-  );
-
-  // Galerie de la section « Cadres photo » → ouvre la visionneuse sur le bon modèle
-  const framesProject = document.getElementById("projet-cadres");
-  document.querySelectorAll(".frame-item").forEach(btn =>
-    btn.addEventListener("click", () => openLightbox(framesProject, Number(btn.dataset.frameIndex)))
-  );
+  // Galerie des modèles de cadres → visionneuse sur le modèle cliqué
+  // (image grand format = miniature sans « -thumb »)
+  // (le lien « Personnaliser » de chaque modèle est géré par configurateur.js)
+  // Liste relue à chaque clic : les finitions ajoutées depuis l'admin arrivent après le chargement
+  document.addEventListener("click", e => {
+    const zoom = e.target.closest(".frame-zoom");
+    if (!zoom) return;
+    const frameItems = [...document.querySelectorAll(".frame-item")];
+    slides = frameItems.map((b, k) => {
+      const img = b.querySelector("img");
+      return {
+        src: img.getAttribute("src").replace("-thumb.", "."),
+        alt: img.alt,
+        title: "Cadres photo personnalisés",
+        cat: b.querySelector(".frame-zoom span").textContent,
+        index: k + 1,
+        total: frameItems.length
+      };
+    });
+    current = Math.max(0, frameItems.indexOf(zoom.closest(".frame-item")));
+    show();
+  });
 
   lightbox.querySelector(".lb-close").addEventListener("click", closeLightbox);
   lightbox.querySelector(".lb-prev").addEventListener("click", () => step(-1));

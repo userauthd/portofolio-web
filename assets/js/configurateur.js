@@ -50,6 +50,38 @@
     save: $("cfg-save")
   };
 
+  /* ----- Polices : une option par entrée de POLICES (cadre-rendu.js), nom écrit dans sa police ----- */
+  const POLICES = Site.polices;
+  (() => {
+    const boite = $("cfg-fonts");
+    const modele = boite.querySelector("label");
+    boite.replaceChildren(...Object.entries(POLICES).map(([cle, p]) => {
+      const lab = modele.cloneNode(true);
+      const input = lab.querySelector("input"), span = lab.querySelector("span");
+      input.value = cle;
+      input.checked = cle === "serif";
+      span.textContent = p.nom;
+      span.style.font = Site.fonte({ ...p.titre, style: "normal" }, 16);
+      span.style.fontSize = p.titre.doux ? "1.3rem" : "1rem";
+      return lab;
+    }));
+  })();
+
+  // Aperçu : variables CSS lues par .cfg-title / .cfg-sub (cadres.css)
+  function appliquerPolice(cle) {
+    const { titre: t, sous: s } = Site.police(cle);
+    const st = el.frame.style;
+    st.setProperty("--t-font", Site.fonte(t, 16));
+    st.setProperty("--t-taille", t.taille);
+    st.setProperty("--t-espace", `${(t.espace || 0) / t.taille}em`);
+    st.setProperty("--t-casse", t.maj ? "uppercase" : "none");
+    st.setProperty("--t-couleur", t.doux ? "var(--ink-soft)" : "var(--ink)");
+    st.setProperty("--s-font", Site.fonte(s, 16));
+    st.setProperty("--s-taille", s.taille);
+    st.setProperty("--s-espace", `${(s.espace || 0) / s.taille}em`);
+    st.setProperty("--s-casse", s.maj ? "uppercase" : "none");
+  }
+
   /* ----- Cases photo ----- */
   const MAX_CASES = 4;
   const modeleCase = el.photos.querySelector(".cfg-photo");
@@ -143,6 +175,7 @@
     if (next.ratio !== last.ratio) el.frame.style.setProperty("--ratio", r);
     for (const k of ["finish", "mat", "font", "orient", "ink", "textpos", "layout"])
       if (next[k] !== last[k]) el.frame.dataset[k] = next[k];
+    if (next.font !== last.font) appliquerPolice(next.font);
     if (next.customHidden !== last.customHidden) el.customWrap.hidden = next.customHidden;
     // Finitions ajoutées depuis l'admin : moulure dessinée à la taille du cadre (finitions-en-ligne.js)
     if (Site.finitionApercu && (next.finish !== last.finish || next.ratio !== last.ratio || next.orient !== last.orient))
@@ -610,7 +643,7 @@
       ...(t || s
         ? [
             `• Texte : « ${[t, s].filter(Boolean).join(" / ")} »`,
-            `• Style d'écriture : ${L.font[val("font")]}, couleur ${L.ink[val("ink")].toLowerCase()}, ${position}`
+            `• Style d'écriture : ${Site.police(val("font")).nom}, couleur ${L.ink[val("ink")].toLowerCase()}, ${position}`
           ]
         : ["• Texte : aucun"]),
       `• Quantité : ${qty()}`,

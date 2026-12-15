@@ -51,7 +51,6 @@ window.Site = {
       libelles: {
         finish: { "white-gold": "Blanc laqué & or", black: "Noir mat, filet doré", wood: "Bois noyer", gold: "Doré classique" },
         mat: { white: "Blanc", ivory: "Ivoire", black: "Noir", navy: "Bleu nuit" },
-        font: { serif: "Élégant", script: "Manuscrit", modern: "Moderne" },
         orient: { portrait: "portrait", landscape: "paysage" },
         layout: { 1: "1 photo", 2: "Collage 2 photos", 3: "Collage 3 photos", 4: "Collage 4 photos" },
         ink: { auto: "Automatique", gold: "Or", black: "Noir", white: "Blanc", bordeaux: "Bordeaux" },

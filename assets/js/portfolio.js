@@ -59,6 +59,67 @@
       p.querySelector(".project-thumb").appendChild(badge);
     }
     p.querySelector(".project-thumb").addEventListener("click", () => openLightbox(p));
+    teinter(p);
+  }
+
+  /* ----- Contour animé aux couleurs du visuel -----
+     Couleur dominante la plus vive de la miniature → variable --teinte (voir sections.css).
+     Visuel sans couleur franche (noir et blanc, gris) : le contour reste orange. */
+  let rang = 0;
+  function teinter(p) {
+    const thumb = p.querySelector(".project-thumb");
+    const src = thumb.querySelector("img").currentSrc || thumb.querySelector("img").src;
+    thumb.style.setProperty("--decalage", `${-(rang++ % 4) * 2.25}s`); // pas tous en même temps
+    const img = new Image();
+    img.crossOrigin = "anonymous"; // images du stockage en ligne : lecture des pixels autorisée
+    img.onload = () => {
+      try {
+        const c = couleurDominante(img);
+        if (c) thumb.style.setProperty("--teinte", c);
+      } catch (_) { /* image illisible : orange par défaut */ }
+    };
+    img.src = src;
+  }
+
+  function couleurDominante(img) {
+    const N = 40;
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = N;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, N, N);
+    const px = ctx.getImageData(0, 0, N, N).data;
+
+    // Histogramme des teintes (24 cases de 15°), pondéré par la saturation
+    const cases = Array.from({ length: 24 }, () => ({ poids: 0, r: 0, g: 0, b: 0 }));
+    let total = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 128) continue;
+      const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      const l = (max + min) / 2;
+      const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+      if (s < 0.3 || l < 0.12 || l > 0.9) continue; // gris, noir, blanc : ignorés
+      let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h = (h * 60 + 360) % 360;
+      const w = s * s;
+      const k = cases[Math.floor(h / 15) % 24];
+      k.poids += w; k.r += r * w; k.g += g * w; k.b += b * w;
+      total += w;
+    }
+    if (total < N * N * 0.02) return null;
+    const best = cases.reduce((a, k) => (k.poids > a.poids ? k : a));
+
+    // Moyenne de la case gagnante, rendue lumineuse pour ressortir sur le fond bleu nuit
+    const [h, s, l] = enHsl(best.r / best.poids, best.g / best.poids, best.b / best.poids);
+    return `hsl(${Math.round(h)} ${Math.round(Math.max(s, 0.7) * 100)}% ${Math.round(Math.min(Math.max(l, 0.5), 0.62) * 100)}%)`;
+  }
+
+  function enHsl(r, g, b) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+    if (!d) return [0, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, s, l];
   }
   projects.forEach(brancher);
 

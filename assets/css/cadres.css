@@ -198,11 +198,21 @@
 .cfg-placeholder svg { width: 36px; height: 36px; fill: currentColor; opacity: .7; }
 .cfg-caption { text-align: center; color: var(--ink); line-height: 1.15; }
 .cfg-caption[hidden] { display: none; }
-.cfg-title { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: clamp(.95rem, 3.4vw, 1.35rem); letter-spacing: .1em; text-transform: uppercase; overflow-wrap: anywhere; }
-.cfg-sub { margin-top: 4px; font-family: Georgia, serif; font-style: italic; font-size: clamp(.65rem, 2vw, .8rem); color: var(--ink-soft); overflow-wrap: anywhere; }
-.cfg-frame[data-font="script"] .cfg-title { font-family: "Great Vibes", cursive; font-weight: 400; font-size: clamp(1.4rem, 5vw, 2rem); letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
-.cfg-frame[data-font="modern"] .cfg-title { font-family: var(--font-head); font-weight: 700; letter-spacing: .18em; }
-.cfg-frame[data-font="modern"] .cfg-sub { font-family: var(--font-body); font-style: normal; letter-spacing: .2em; text-transform: uppercase; font-size: clamp(.55rem, 1.6vw, .65rem); }
+/* Police choisie : variables posées par configurateur.js depuis POLICES (cadre-rendu.js),
+   tailles proportionnelles à celles de l'image téléchargée */
+.cfg-caption { --u: clamp(16rem, 58vw, 23rem); }
+.cfg-title {
+  font: var(--t-font, normal 600 1rem "Playfair Display", Georgia, serif);
+  font-size: calc(var(--t-taille, .058) * var(--u));
+  letter-spacing: var(--t-espace, .1em); text-transform: var(--t-casse, uppercase);
+  color: var(--t-couleur, var(--ink)); overflow-wrap: anywhere;
+}
+.cfg-sub {
+  margin-top: 4px; font: var(--s-font, italic 400 1rem Georgia, serif);
+  font-size: calc(var(--s-taille, .035) * var(--u));
+  letter-spacing: var(--s-espace, 0); text-transform: var(--s-casse, none);
+  color: var(--ink-soft); overflow-wrap: anywhere;
+}
 .cfg-glass {
   position: absolute; inset: 0; pointer-events: none; will-change: transform; /* calque séparé */
   background: linear-gradient(115deg, rgba(255,255,255,.18) 0%, transparent 30%, transparent 62%, rgba(255,255,255,.08) 70%, transparent 78%);
@@ -248,9 +258,9 @@
 .cfg-sublabel { font-size: .8rem; color: var(--muted); margin-top: 4px; }
 .cfg-help { font-size: .78rem; color: var(--muted); }
 .cfg-help[hidden] { display: none; }
-.f-serif { font-family: "Playfair Display", Georgia, serif; }
-.cfg-options .f-script { font-family: "Great Vibes", cursive; font-size: 1.1rem; padding-block: 5px; }
-.f-modern { font-family: var(--font-head); letter-spacing: .06em; }
+/* Boutons de police : chaque nom est écrit dans sa propre police */
+.cfg-fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.cfg-fonts span { justify-content: center; width: 100%; min-height: 42px; font-size: 1rem; color: #e2e8f0; white-space: nowrap; }
 
 .cfg-input {
   width: 100%; padding: 11px 14px; border-radius: 10px; background: var(--navy-900);

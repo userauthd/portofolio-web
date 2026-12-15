@@ -18,6 +18,7 @@
   <script src="assets/js/cadre-rendu.js" defer></script>
   <script src="assets/js/admin.js" defer></script>
   <script src="assets/js/admin-cadres.js" defer></script>
+  <script src="assets/js/admin-cv.js" defer></script>
 </head>
 <body class="admin">
   <!-- Page d'administration : non référencée par Google, absente du menu.
@@ -54,6 +55,7 @@
       <div class="admin-tabs" role="tablist" aria-label="Rubriques">
         <button type="button" role="tab" id="tab-projets" aria-controls="onglet-projets" aria-selected="true">Projets</button>
         <button type="button" role="tab" id="tab-cadres" aria-controls="onglet-cadres" aria-selected="false">Finitions de cadres</button>
+        <button type="button" role="tab" id="tab-cv" aria-controls="onglet-cv" aria-selected="false">CV</button>
       </div>
 
       <section id="onglet-projets" role="tabpanel" aria-labelledby="tab-projets">
@@ -221,6 +223,35 @@
 
         <ul class="admin-list" id="cadres-liste"></ul>
         <p class="admin-hint admin-empty" id="cadres-vide" hidden>Aucune finition ajoutée pour l'instant.</p>
+      </section>
+
+      <!-- ===== CV (bouton « Télécharger le CV » du menu) ===== -->
+      <section id="onglet-cv" role="tabpanel" aria-labelledby="tab-cv" hidden>
+        <div class="admin-head">
+          <h1>Mon CV</h1>
+        </div>
+        <p class="admin-hint admin-intro">
+          Le CV est proposé par le bouton « Télécharger le CV » du menu, sur toutes les pages du site.
+        </p>
+
+        <div class="admin-card admin-cv">
+          <div class="admin-cv-etat">
+            <span class="admin-cv-icone" aria-hidden="true">PDF</span>
+            <div>
+              <h2 id="cv-titre">CV d'origine</h2>
+              <p class="admin-hint" id="cv-detail">Chargement…</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" id="cv-voir" href="cv.pdf" target="_blank" rel="noopener">Voir</a>
+          </div>
+
+          <div class="admin-cv-actions">
+            <input type="file" id="cv-fichier" accept="application/pdf,.pdf" class="visually-hidden">
+            <label class="btn btn-primary btn-sm" for="cv-fichier" id="cv-envoyer">Remplacer par un nouveau PDF</label>
+            <button type="button" class="btn btn-ghost btn-sm btn-danger" id="cv-supprimer">Supprimer le CV</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="cv-origine" hidden>Remettre le CV d'origine</button>
+          </div>
+          <p class="admin-hint">PDF uniquement, 10 Mo maximum. Le changement est visible sur le site dès l'enregistrement.</p>
+        </div>
       </section>
     </div>
   </main>

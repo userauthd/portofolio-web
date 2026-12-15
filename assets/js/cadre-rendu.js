@@ -144,10 +144,43 @@
     });
   }
 
+  /* ----- Styles d'écriture -----
+     Tailles et espacements en fraction de la largeur du passe-partout (u).
+     maj : texte en majuscules · doux : titre dans la couleur secondaire (écritures manuscrites).
+     Bahnschrift et Cambria sont des polices Windows : sans elles (téléphone, Mac),
+     on utilise leurs équivalents Google Fonts, Barlow Semi Condensed et Caladea. */
+  const GEORGIA = { famille: "Georgia, serif", poids: 400, style: "italic", taille: .035 };
+  const POLICES = {
+    serif:       { nom: "Élégant", titre: { famille: '"Playfair Display", Georgia, serif', poids: 600, taille: .058, espace: .006, maj: true }, sous: GEORGIA },
+    script:      { nom: "Manuscrit", titre: { famille: '"Great Vibes", cursive', poids: 400, taille: .085, doux: true }, sous: GEORGIA },
+    modern:      { nom: "Moderne", titre: { famille: "Sora, sans-serif", poids: 700, taille: .055, espace: .01, maj: true },
+                   sous: { famille: "Inter, sans-serif", poids: 500, taille: .03, espace: .006, maj: true } },
+    montserrat:  { nom: "Montserrat", titre: { famille: "Montserrat, sans-serif", poids: 700, taille: .052, espace: .008, maj: true },
+                   sous: { famille: "Montserrat, sans-serif", poids: 400, taille: .032, espace: .002 } },
+    bahnschrift: { nom: "Bahnschrift", titre: { famille: 'Bahnschrift, "Barlow Semi Condensed", sans-serif', poids: 600, taille: .062, espace: .004, maj: true },
+                   sous: { famille: 'Bahnschrift, "Barlow Semi Condensed", sans-serif', poids: 400, taille: .036, espace: .002 } },
+    cambria:     { nom: "Cambria", titre: { famille: "Cambria, Caladea, Georgia, serif", poids: 700, taille: .062, espace: .002 },
+                   sous: { famille: "Cambria, Caladea, Georgia, serif", poids: 400, style: "italic", taille: .037 } },
+    cinzel:      { nom: "Cinzel", titre: { famille: "Cinzel, serif", poids: 600, taille: .054, espace: .006 },
+                   sous: { famille: '"Cormorant Garamond", serif', poids: 500, style: "italic", taille: .042 } },
+    cormorant:   { nom: "Cormorant", titre: { famille: '"Cormorant Garamond", serif', poids: 600, taille: .072, espace: .002 },
+                   sous: { famille: '"Cormorant Garamond", serif', poids: 500, style: "italic", taille: .042 } },
+    bebas:       { nom: "Bebas Neue", titre: { famille: '"Bebas Neue", sans-serif', poids: 400, taille: .085, espace: .006, maj: true },
+                   sous: { famille: "Montserrat, sans-serif", poids: 500, taille: .03, espace: .004, maj: true } },
+    poppins:     { nom: "Poppins", titre: { famille: "Poppins, sans-serif", poids: 600, taille: .058, espace: .002 },
+                   sous: { famille: "Poppins, sans-serif", poids: 400, taille: .033 } },
+    dancing:     { nom: "Dancing Script", titre: { famille: '"Dancing Script", cursive', poids: 700, taille: .078, doux: true }, sous: GEORGIA },
+    pacifico:    { nom: "Pacifico", titre: { famille: "Pacifico, cursive", poids: 400, taille: .062, doux: true },
+                   sous: { famille: "Poppins, sans-serif", poids: 400, taille: .033 } }
+  };
+  const police = cle => POLICES[cle] || POLICES.serif;
+  // Description CSS / canvas d'un texte : « italic 600 42px Famille »
+  const fonte = (t, px) => `${t.style || "normal"} ${t.poids} ${px}px ${t.famille}`;
+
   /**
    * @param {object} o
    * @param {string} o.finish   white-gold | black | wood | gold, ou finition ajoutée depuis l'admin
-   * @param {string} o.font     serif | script | modern
+   * @param {string} o.font     clé de POLICES (serif, script, modern, montserrat…)
    * @param {number[]} o.ratio  [largeur, hauteur] du cadre
    * @param {{matBg:string, ink:string, inkSoft:string}} o.colors
    * @param {string} o.title, o.sub
@@ -169,11 +202,8 @@
     c.height = FH + margin * 2;
     const ctx = c.getContext("2d");
 
-    await Promise.all([
-      document.fonts.load('600 60px "Playfair Display"'),
-      document.fonts.load('400 60px "Great Vibes"'),
-      document.fonts.load('700 60px "Sora"')
-    ]).catch(() => {});
+    const P = police(o.font);
+    await Promise.all([fonte(P.titre, 60), fonte(P.sous, 60)].map(f => document.fonts.load(f))).catch(() => {});
 
     // Mur
     const wall = ctx.createLinearGradient(0, 0, 0, c.height);
@@ -221,20 +251,15 @@
 
     // Textes : on calcule d'abord la place qu'ils prennent
     const t = o.title.trim(), s = o.sub.trim();
-    const titleSize = u * (o.font === "script" ? .085 : o.font === "modern" ? .055 : .058);
-    const subSize = u * (o.font === "modern" ? .03 : .035);
-    const titleFont = o.font === "script" ? `400 ${titleSize}px "Great Vibes", cursive`
-                    : o.font === "modern" ? `700 ${titleSize}px Sora, sans-serif`
-                    : `600 ${titleSize}px "Playfair Display", Georgia, serif`;
-    const subFont = o.font === "modern" ? `500 ${subSize}px Inter, sans-serif` : `italic 400 ${subSize}px Georgia, serif`;
-    const titleSpacing = o.font === "script" ? 0 : u * (o.font === "modern" ? .01 : .006);
-    const subSpacing = o.font === "modern" ? u * .006 : 0;
+    const titleSize = u * P.titre.taille, subSize = u * P.sous.taille;
+    const titleFont = fonte(P.titre, titleSize), subFont = fonte(P.sous, subSize);
+    const titleSpacing = u * (P.titre.espace || 0), subSpacing = u * (P.sous.espace || 0);
     const setSpacing = px => { if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px"; };
 
     ctx.font = titleFont; setSpacing(titleSpacing);
-    const tLines = t ? wrapLines(ctx, o.font === "script" ? t : t.toUpperCase(), textW) : [];
+    const tLines = t ? wrapLines(ctx, P.titre.maj ? t.toUpperCase() : t, textW) : [];
     ctx.font = subFont; setSpacing(subSpacing);
-    const sLines = s ? wrapLines(ctx, o.font === "modern" ? s.toUpperCase() : s, textW) : [];
+    const sLines = s ? wrapLines(ctx, P.sous.maj ? s.toUpperCase() : s, textW) : [];
     const tLH = titleSize * 1.2, sLH = subSize * 1.35;
     const textH = tLines.length * tLH + sLines.length * sLH;
     const capGap = u * .03;
@@ -279,7 +304,7 @@
       ctx.shadowOffsetY = u * .003;
     }
     ctx.font = titleFont; setSpacing(titleSpacing);
-    ctx.fillStyle = o.font === "script" ? o.colors.inkSoft : o.colors.ink;
+    ctx.fillStyle = P.titre.doux ? o.colors.inkSoft : o.colors.ink;
     tLines.forEach(line => { ctx.fillText(line, mx + MW / 2, ty + tLH / 2); ty += tLH; });
     ctx.font = subFont; setSpacing(subSpacing);
     ctx.fillStyle = o.colors.inkSoft;
@@ -317,4 +342,7 @@
   Site.dessinerMoulure = drawMoulure;
   Site.dessinerCadre = dessinerCadre;
   Site.casesCollage = casesCollage;
+  Site.polices = POLICES;
+  Site.police = police;
+  Site.fonte = fonte;
 })();

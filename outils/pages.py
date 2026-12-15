@@ -33,12 +33,12 @@ BASE_JS = ["config", "main"]
 PAGES = {
     "index.html": (
         f"{NOM} — Graphiste designer & développeur web",
-        f"Portfolio de {NOM}, directeur général d'Authentic Design : identité visuelle, affiches, "
+        f"Portfolio de {NOM}, GRH d'Authentic Design : identité visuelle, affiches, "
         "impression grand format, cadres photo personnalisés, développement web et mobile. Basé au Togo.",
         BASE_CSS + ["cadres"], BASE_JS + ["portfolio", "projets-en-ligne"]),
     "a-propos.html": (
         f"À propos — {NOM}",
-        f"Parcours de {NOM} : graphiste designer, développeur web et mobile, directeur général "
+        f"Parcours de {NOM} : graphiste designer, développeur web et mobile, GRH "
         "d'Authentic Design et de SOLIZ Group, à Lomé (Togo).",
         BASE_CSS, BASE_JS),
     "services.html": (
@@ -149,6 +149,12 @@ def assembler(fichier, contenu):
     ] if {"projets-en-ligne", "finitions-en-ligne"} & set(js) else []) + [
         '  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800'
         + ("&family=Playfair+Display:wght@600&family=Great+Vibes" if "cadres" in css else "")
+        # Polices du configurateur (POLICES dans cadre-rendu.js)
+        + ("&family=Montserrat:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;600"
+           "&family=Caladea:ital,wght@0,700;1,400&family=Cinzel:wght@600"
+           "&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Bebas+Neue"
+           "&family=Poppins:wght@400;600&family=Dancing+Script:wght@700&family=Pacifico"
+           if "configurateur" in js else "")
         + '&display=swap" rel="stylesheet">',
         '  <link rel="icon" href="favicon.svg" type="image/svg+xml">',
         *[f'  <link rel="stylesheet" href="assets/css/{c}.css">' for c in css],

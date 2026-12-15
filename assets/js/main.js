@@ -94,4 +94,20 @@
 
   /* ----- Année du pied de page ----- */
   document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* ----- CV géré depuis l'admin (onglet « CV », table « reglages ») -----
+     Pas de réglage ou base injoignable : le lien garde cv.pdf, le CV d'origine. */
+  const liensCv = document.querySelectorAll('a[href="cv.pdf"]');
+  const { url, cle } = Site.config.supabase || {};
+  if (liensCv.length && url && cle) {
+    fetch(`${url}/rest/v1/reglages?select=valeur&cle=eq.cv`, { headers: { apikey: cle } })
+      .then(r => (r.ok ? r.json() : []))
+      .then(([ligne]) => {
+        const cv = ligne && ligne.valeur;
+        if (!cv) return;
+        if (cv.masque) liensCv.forEach(a => { a.hidden = true; });
+        else if (cv.chemin) liensCv.forEach(a => { a.href = Site.imageEnLigne(cv.chemin); });
+      })
+      .catch(() => {});
+  }
 })();

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://yizvspzampporstsqkut.supabase.co" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&family=Playfair+Display:wght@600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&family=Playfair+Display:wght@600&family=Great+Vibes&family=Montserrat:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;600&family=Caladea:ital,wght@0,700;1,400&family=Cinzel:wght@600&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Bebas+Neue&family=Poppins:wght@400;600&family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/sections.css">
@@ -216,10 +216,10 @@
               <legend class="cfg-label">5. Votre texte <small>(facultatif)</small></legend>
               <input type="text" id="cfg-title" class="cfg-input" maxlength="40" value="Merci Papa" aria-label="Texte principal">
               <input type="text" id="cfg-sub" class="cfg-input" maxlength="70" value="Pour tout ce que tu es" aria-label="Texte secondaire">
-              <div class="cfg-options">
-                <label><input type="radio" name="font" value="serif" checked><span class="f-serif">Élégant</span></label>
-                <label><input type="radio" name="font" value="script"><span class="f-script">Manuscrit</span></label>
-                <label><input type="radio" name="font" value="modern"><span class="f-modern">Moderne</span></label>
+              <span class="cfg-sublabel" id="cfg-font-label">Police</span>
+              <!-- Une option par police de cadre-rendu.js (POLICES), créées par configurateur.js -->
+              <div class="cfg-options cfg-fonts" id="cfg-fonts" role="radiogroup" aria-labelledby="cfg-font-label">
+                <label><input type="radio" name="font" value="serif" checked><span>Élégant</span></label>
               </div>
               <span class="cfg-sublabel" id="cfg-ink-label">Couleur du texte</span>
               <div class="cfg-options" role="radiogroup" aria-labelledby="cfg-ink-label">

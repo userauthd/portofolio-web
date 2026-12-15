@@ -61,10 +61,33 @@
 /* Cartes services */
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .card {
-  background: var(--navy-700); border: 1px solid var(--line); border-radius: var(--radius);
+  position: relative; isolation: isolate;
+  background: var(--navy-700); border: 1px solid rgba(245, 158, 11, .45); border-radius: var(--radius);
   padding: 28px; transition: transform .25s, border-color .25s;
 }
-.card:hover { transform: translateY(-4px); border-color: rgba(245, 158, 11, .4); }
+.card:hover { transform: translateY(-4px); border-color: rgba(245, 158, 11, .7); }
+
+/* Contour orange animé : un trait lumineux fait le tour de la carte.
+   Dégradé conique dont l'angle tourne (--tour), découpé en anneau par un masque. */
+@property --tour { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.card::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+  padding: 2px; border-radius: inherit;
+  background: conic-gradient(from var(--tour),
+    transparent 0 62%, rgba(245, 158, 11, .35) 74%, #f59e0b 88%, #fde68a 94%, #f59e0b 97%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: tour-carte 9s linear infinite;
+}
+/* Les cartes ne tournent pas toutes en même temps (décalage d'un quart de tour) */
+.card:nth-child(2)::before { animation-delay: -2.25s; }
+.card:nth-child(3)::before { animation-delay: -4.5s; }
+.card:nth-child(4)::before { animation-delay: -6.75s; }
+@keyframes tour-carte { to { --tour: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .card::before { animation: none; background: rgba(245, 158, 11, .6); }
+}
 .card-icon {
   width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center;
   background: rgba(245, 158, 11, .12); margin-bottom: 20px;
@@ -94,8 +117,32 @@
 .project { margin: 0; animation: fadeIn .4s ease; }
 .project[hidden] { display: none; }
 .project-thumb {
+  --teinte: #f59e0b; /* remplacée par la couleur dominante du visuel (portfolio.js) */
   display: block; width: 100%; padding: 0; border-radius: var(--radius); overflow: hidden;
-  background: #fff; border: 1px solid var(--line); position: relative;
+  background: #fff; position: relative;
+  border: 1px solid color-mix(in srgb, var(--teinte) 45%, transparent);
+  transition: border-color .25s;
+}
+.project-thumb:hover { border-color: color-mix(in srgb, var(--teinte) 75%, transparent); }
+
+/* Contour animé, comme les cartes services, aux couleurs de chaque visuel */
+.project-thumb::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  padding: 3px; border-radius: inherit;
+  background: conic-gradient(from var(--tour),
+    transparent 0 62%,
+    color-mix(in srgb, var(--teinte) 35%, transparent) 74%,
+    var(--teinte) 88%,
+    color-mix(in srgb, var(--teinte) 45%, #fff) 94%,
+    var(--teinte) 97%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: tour-carte 9s linear infinite;
+  animation-delay: var(--decalage, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-thumb::before { animation: none; background: color-mix(in srgb, var(--teinte) 60%, transparent); }
 }
 .project-thumb img {
   width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center;

@@ -100,6 +100,19 @@
 .admin input[type="color"] { width: 44px; height: 32px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--navy-900); cursor: pointer; }
 .admin-mini { width: 96px; height: 72px; border-radius: 8px; }
 
+/* Onglet CV */
+.admin-cv { display: grid; gap: 18px; max-width: 640px; }
+.admin-cv-etat { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
+.admin-cv-etat h2 { font-size: 1.05rem; margin-bottom: 2px; overflow-wrap: anywhere; }
+.admin-cv-icone {
+  display: grid; place-items: center; width: 52px; height: 64px; border-radius: 8px;
+  font-family: var(--font-head); font-weight: 700; font-size: .8rem; color: var(--navy-900); background: var(--orange);
+}
+.admin-cv-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-cv-actions label { cursor: pointer; }
+.admin-cv-actions .is-disabled { pointer-events: none; }
+#cv-fichier:focus-visible + label { outline: 2px solid var(--orange); outline-offset: 3px; }
+
 @media (max-width: 760px) {
   .admin-cadre-grid { grid-template-columns: 1fr; }
   .admin-cadre-apercu { position: static; max-width: 220px; margin-inline: auto; }

@@ -86,11 +86,6 @@
 /* =========================================================
    Configurateur de cadre
    ========================================================= */
-.price-chip {
-  display: inline-block; margin-top: 20px; padding: 8px 18px; border-radius: 999px;
-  background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .4); color: var(--text);
-}
-.price-chip strong { color: var(--orange); }
 
 .configurator {
   display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: start; margin-top: 72px;
@@ -270,13 +265,6 @@
 .cfg-input:focus { outline: none; border-color: var(--orange); box-shadow: 0 0 0 3px rgba(245, 158, 11, .2); }
 .cfg-qty { grid-template-columns: 1fr 110px; align-items: center; }
 
-.cfg-total {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 16px 18px; border-radius: 12px; background: rgba(245, 158, 11, .08); border: 1px dashed rgba(245, 158, 11, .45);
-}
-.cfg-total span { color: var(--muted); font-size: .9rem; }
-.cfg-total strong { font-family: var(--font-head); color: var(--orange); font-size: 1.15rem; }
-
 @media (max-width: 1024px) {
   .configurator { grid-template-columns: 1fr; padding: 24px; }
   .cfg-preview { position: static; }
@@ -308,9 +296,8 @@
 .cfg-options label:active span { transform: scale(.95); }
 .cfg-options span { transition: border-color .2s, color .2s, background .2s, transform .12s; }
 
-/* Aperçu et prix qui réagissent aux changements */
+/* Aperçu qui réagit aux changements */
 .cfg-frame.is-refresh { animation: refresh .45s ease; }
-#cfg-price.is-bump { animation: bump .35s ease; display: inline-block; }
 
 @keyframes attention { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } 50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .35); } }
 @keyframes refresh { 0% { transform: scale(.97); opacity: .6; } 100% { transform: none; opacity: 1; } }

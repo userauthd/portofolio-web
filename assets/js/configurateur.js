@@ -38,7 +38,6 @@
     customWrap: $("cfg-custom-wrap"),
     customOk: $("cfg-custom-ok"),
     qty: $("cfg-qty"),
-    price: $("cfg-price"),
     status: $("cfg-status"),
     download: $("cfg-download"),
     reset: $("cfg-reset"),
@@ -114,7 +113,6 @@
   };
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const qty = () => clamp(parseInt(el.qty.value, 10) || 1, 1, 50);
-  const fcfa = n => n.toLocaleString("fr-FR").replace(/\s/g, " ") + " FCFA";
   const nbCases = () => Number(val("layout"));
   const visibles = () => cases.slice(0, nbCases());
   const remplies = () => visibles().filter(c => c.photo.ok);
@@ -192,17 +190,6 @@
     const empty = !t && !s;
     if (empty !== last.empty) el.caption.hidden = empty;
     Object.assign(last, { t, s, empty });
-  }
-
-  function renderPrice() {
-    const p = C.prix[val("format")], n = qty();
-    const txt = p
-      ? `À partir de ${fcfa(p * n)}${n > 1 ? ` (${n} cadres)` : ""}`
-      : `Sur devis · dès ${fcfa(C.prixMinimum)}`;
-    if (txt === el.price.textContent) return;
-    el.price.textContent = txt;
-    if (last.priceReady) replay(el.price, "is-bump");
-    last.priceReady = true;
   }
 
   /* ----- Mise en page : position des cases (même calcul que le téléchargement) ----- */
@@ -326,7 +313,6 @@
   form.addEventListener("change", e => {
     if (e.target.type !== "radio") return;
     renderOptions();
-    renderPrice();
     if (e.target.name === "format" && e.target.value === "custom" && !customSize) el.custom.focus();
     if (e.target.name === "layout" && nbCases() > 1 && !complet()) {
       // Sélectionne la première case vide pour enchaîner les ajouts
@@ -363,7 +349,6 @@
   });
   el.custom.addEventListener("input", () => el.custom.classList.remove("is-valid", "is-invalid"));
   el.sub.addEventListener("input", renderCaption);
-  el.qty.addEventListener("input", renderPrice);
   el.zoom.addEventListener("input", () => { setZoom(active, Number(el.zoom.value)); schedule(active); });
   el.fit.addEventListener("click", () => {
     setZoom(active, active.view.entiere ? 1 : active.view.zMin);
@@ -499,7 +484,6 @@
     el.sub.value = m.sub || "";
     renderOptions();
     renderCaption();
-    renderPrice();
     if (!complet()) select(visibles().find(c => !c.photo.ok));
     replay(el.frame, "is-refresh");
     if (annoncer) setStatus(`Modèle « ${m.nom} » appliqué. Ajoutez ${nbCases() > 1 ? "vos photos" : "votre photo"} et modifiez le texte à votre goût.`);
@@ -543,7 +527,6 @@
       hideSend();
       renderOptions();
       renderCaption();
-      renderPrice();
       select(cases[0]);
       setStatus("");
     });
@@ -647,7 +630,6 @@
           ]
         : ["• Texte : aucun"]),
       `• Quantité : ${qty()}`,
-      `• Prix indicatif : ${el.price.textContent}`,
       "",
       complet()
         ? `Je vous envoie l'image de mon cadre et ${nbPhotos} juste après ce message.`
@@ -763,7 +745,6 @@
   if (!modeleDemande || !appliquerModele(modeleDemande)) {
     renderOptions();
     renderCaption();
-    renderPrice();
   }
   renderActive();
 })();

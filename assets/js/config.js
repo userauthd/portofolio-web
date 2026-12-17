@@ -1,6 +1,6 @@
 /* =========================================================
    Réglages du site : c'est le seul fichier à modifier pour
-   changer le numéro WhatsApp ou les prix des cadres.
+   changer le numéro WhatsApp ou les formats des cadres.
    ========================================================= */
 window.Site = {
   config: {
@@ -36,9 +36,6 @@ window.Site = {
     },
 
     cadres: {
-      // Prix de départ par format, en FCFA. null = « sur devis ».
-      prix: { A4: 10000, A3: null, "40x50": null, "50x70": null, custom: null },
-      prixMinimum: 10000,
 
       formats: {
         A4:      { label: "A4 (21 × 29,7 cm)", ratio: [21, 29.7] },

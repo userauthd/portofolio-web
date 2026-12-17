@@ -35,7 +35,7 @@ PAGES = {
         f"{NOM} — Graphiste designer & développeur web",
         f"Portfolio de {NOM}, GRH d'Authentic Design : identité visuelle, affiches, "
         "impression grand format, cadres photo personnalisés, développement web et mobile. Basé au Togo.",
-        BASE_CSS + ["cadres"], BASE_JS + ["portfolio", "projets-en-ligne"]),
+        BASE_CSS + ["cadres"], BASE_JS + ["portfolio", "projets-en-ligne", "demande"]),
     "a-propos.html": (
         f"À propos — {NOM}",
         f"Parcours de {NOM} : graphiste designer, développeur web et mobile, GRH "
@@ -45,7 +45,7 @@ PAGES = {
         f"Services et formules — {NOM}",
         "Design et infographie, développement web, applications mobiles, impression grand format "
         "et cadres photo. Formules identité visuelle, pack lancement et site vitrine.",
-        BASE_CSS, BASE_JS),
+        BASE_CSS, BASE_JS + ["demande"]),
     "realisations.html": (
         f"Réalisations — {NOM}",
         "Logos, affiches, bâches, faire-part, visuels pour les réseaux sociaux et cadres photo "
@@ -54,7 +54,7 @@ PAGES = {
     "cadres.html": (
         f"Cadres photo personnalisés à Lomé — {NOM}",
         "Créez votre cadre photo personnalisé en ligne : photo, finition, format et message. "
-        "À partir de 10 000 FCFA, commande par WhatsApp.",
+        "Prix sur devis, commande par WhatsApp.",
         BASE_CSS + ["cadres"], BASE_JS + ["portfolio", "cadre-rendu", "finitions-en-ligne", "configurateur"]),
     "entreprises.html": (
         f"Mes entreprises — Authentic Design et SOLIZ Group",

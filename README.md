@@ -24,7 +24,7 @@ assets/
     sections.css        Hero, sections, réalisations, FAQ, entreprises, contact
     cadres.css          Section « Cadres photo » et configurateur
   js/
-    config.js           ⚙️ RÉGLAGES : WhatsApp, prix des cadres, sites des entreprises
+    config.js           ⚙️ RÉGLAGES : WhatsApp, formats des cadres, sites des entreprises
     main.js             Menu, animations, formulaire de contact
     portfolio.js        Filtres des réalisations et visionneuse
     configurateur.js    Configurateur de cadre (aperçu, photo, commande)
@@ -80,7 +80,6 @@ python outils/pages.py
 
 ## Modifications courantes
 
-- **Changer un prix de cadre** : `assets/js/config.js` → `prix`
   (ex. `A3: 15000`). `null` affiche « Sur devis ».
 - **Changer le numéro WhatsApp** : `assets/js/config.js` → `whatsapp`.
 - **Modifier la FAQ** (délais, paiement, acompte…) : `faq.html`, puis

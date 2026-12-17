@@ -19,6 +19,7 @@
   <script src="assets/js/admin.js" defer></script>
   <script src="assets/js/admin-cadres.js" defer></script>
   <script src="assets/js/admin-cv.js" defer></script>
+  <script src="assets/js/admin-demandes.js" defer></script>
 </head>
 <body class="admin">
   <!-- Page d'administration : non référencée par Google, absente du menu.
@@ -56,6 +57,9 @@
         <button type="button" role="tab" id="tab-projets" aria-controls="onglet-projets" aria-selected="true">Projets</button>
         <button type="button" role="tab" id="tab-cadres" aria-controls="onglet-cadres" aria-selected="false">Finitions de cadres</button>
         <button type="button" role="tab" id="tab-cv" aria-controls="onglet-cv" aria-selected="false">CV</button>
+        <button type="button" role="tab" id="tab-demandes" aria-controls="onglet-demandes" aria-selected="false">
+          Demandes <span class="admin-badge" id="demandes-badge" hidden></span>
+        </button>
       </div>
 
       <section id="onglet-projets" role="tabpanel" aria-labelledby="tab-projets">
@@ -252,6 +256,34 @@
           </div>
           <p class="admin-hint">PDF uniquement, 10 Mo maximum. Le changement est visible sur le site dès l'enregistrement.</p>
         </div>
+      </section>
+
+      <!-- ===== Demandes envoyées depuis la page Services ===== -->
+      <section id="onglet-demandes" role="tabpanel" aria-labelledby="tab-demandes" hidden>
+        <div class="admin-head">
+          <h1>Demandes des clients</h1>
+          <button type="button" class="btn btn-ghost btn-sm" id="demandes-actualiser">↻ Actualiser</button>
+        </div>
+        <p class="admin-hint admin-intro">
+          Les demandes envoyées depuis la page Services (« Faire une demande », « Demander un devis »).
+        </p>
+
+        <dl class="admin-stats">
+          <div><dt>Nouvelles</dt><dd id="nb-nouvelles">0</dd></div>
+          <div><dt>En cours</dt><dd id="nb-en-cours">0</dd></div>
+          <div><dt>Traitées</dt><dd id="nb-traitees">0</dd></div>
+        </dl>
+
+        <div class="admin-filtres" role="group" aria-label="Filtrer les demandes">
+          <button type="button" class="filter is-active" data-filtre="" aria-pressed="true">Toutes</button>
+          <button type="button" class="filter" data-filtre="nouvelle" aria-pressed="false">Nouvelles</button>
+          <button type="button" class="filter" data-filtre="en_cours" aria-pressed="false">En cours</button>
+          <button type="button" class="filter" data-filtre="traitee" aria-pressed="false">Traitées</button>
+          <input type="search" id="demandes-recherche" class="admin-recherche" placeholder="Rechercher un nom, un téléphone…" aria-label="Rechercher">
+        </div>
+
+        <ul class="admin-demandes" id="demandes-liste"></ul>
+        <p class="admin-hint admin-empty" id="demandes-vide" hidden>Aucune demande pour l'instant.</p>
       </section>
     </div>
   </main>
